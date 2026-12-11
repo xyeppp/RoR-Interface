@@ -14,7 +14,7 @@ function EA_Window_Backpack.UpdateAllQuestItemSlots()
 		EA_Window_Backpack.DrawQuestItemsLayout()
 	
 		for slot = 1, EA_Window_Backpack.numberOfSlots[EA_Window_Backpack.TYPE_QUEST] do
-			itemData = questItems[slot]
+			local itemData = questItems[slot]
 			EA_Window_Backpack.SetQuestBackpackSlot( EA_Window_Backpack.QUEST_SLOT_NAME_BASE..slot, itemData, false, nil )
 		end
 	
@@ -121,8 +121,7 @@ function EA_Window_Backpack.DrawQuestItemsLayout( width )
 
     -- Only let quest layout resize the backpack when NOT in list view
     if not EA_Window_Backpack.currentlyInListView
-       and (EA_Window_Backpack.currentMode == EA_Window_Backpack.VIEW_MODE_QUEST
-            or EA_Window_Backpack.currentMode == EA_Window_Backpack.VIEW_MODE_CRAFTING)
+       and EA_Window_Backpack.currentMode == EA_Window_Backpack.VIEW_MODE_QUEST
     then
         WindowSetDimensions( EA_Window_Backpack.windowName, width, height )
     end

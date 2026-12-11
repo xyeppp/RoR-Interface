@@ -145,6 +145,22 @@ function GuildWindow.OnShown()
 		return
 	end
 
+    -- The roster and alliance lists and the banner tab's buttons are not rebuilt while the
+    -- window is hidden.
+    if GuildWindowTabRoster.memberListStale
+    then
+        GuildWindowTabRoster.UpdateMemberList( true )
+    end
+    if GuildWindowTabAlliance.membersListStale
+    then
+        GuildWindowTabAlliance.DrawMembersList( true )
+    end
+    if GuildWindowTabBanner.elementsStale
+    then
+        GuildWindowTabBanner.elementsStale = false
+        GuildWindowTabBanner.UpdateBannerElements()
+    end
+
     GuildWindowTabProfile.ClearEditBoxes()
 
 end

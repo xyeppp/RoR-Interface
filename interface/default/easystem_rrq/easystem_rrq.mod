@@ -8,6 +8,8 @@
             <Dependency name="EASystem_Utils" />
             <Dependency name="EA_LegacyTemplates" />
             <Dependency name="EATemplate_DefaultWindowSkin" />
+            <!-- RRQProgressBar.xml's TKLock draws EA_ThreePartBar's texture EA_VictoryPoints01_32b -->
+            <Dependency name="EA_ThreePartBar" />
         </Dependencies>
         <Files>
             <File name="Textures/EA_TombToggle01_32b.xml" />

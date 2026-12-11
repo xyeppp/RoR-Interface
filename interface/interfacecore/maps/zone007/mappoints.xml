@@ -164,6 +164,14 @@
     <landmark iname="Jordsson's Camp" id="36" mapIcon="1065" x="49688" y="57053">
     	<importance>minor</importance>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="37" mapIcon="1005" x="21134" y="32529" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="38" mapIcon="1005" x="36536" y="34381" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <publicQuest iname="Up the Creek Without a Battle" id="28" iconSet="1" x="14405" y="62440">
         <difficulty>hard</difficulty>
         <players min="6" />

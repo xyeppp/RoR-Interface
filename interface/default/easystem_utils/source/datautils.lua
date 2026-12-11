@@ -73,6 +73,19 @@ local ValidOrderingValueTypes =
     ["boolean"] = true
 }
 
+-- Declared here rather than inside OrderingFunction because Lua 5.1 has no
+-- closure cache: a "local function" in a function body allocates a fresh
+-- closure every call. OrderingFunction runs once per comparison, so sorting a
+-- boolean key allocated one closure per comparison - thousands per sort on a
+-- long list.
+local function NumberFromBoolean (b)
+    if (b)
+    then
+        return 1
+    end
+    return 0
+end
+
 function DataUtils.OrderingFunction (table1, table2, sortKey, sortKeys, sortOrder)
     local value1        = table1[sortKey]
     local value2        = table2[sortKey]
@@ -85,14 +98,6 @@ function DataUtils.OrderingFunction (table1, table2, sortKey, sortKeys, sortOrde
     
     if (value1Type == "boolean")
     then
-        local function NumberFromBoolean (b) 
-            if (b) 
-            then 
-                return 1 
-            end 
-            return 0 
-        end
-        
         value1 = NumberFromBoolean (value1)
         value2 = NumberFromBoolean (value2)
     end
@@ -1716,7 +1721,7 @@ end
 function DataUtils.GetCraftingItems()
     if (GameData.Player.craftingItemsDirty)
     then
-        GameData.Player.itemsDirty = false
+        GameData.Player.craftingItemsDirty = false
         DataUtilsData.craftingItems = GetCraftingItemData()
     end
     

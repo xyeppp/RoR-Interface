@@ -289,7 +289,18 @@ function GuildWindowTabAlliance.PopulateAllianceList()
     end
 end
 
-function GuildWindowTabAlliance.DrawMembersList()
+function GuildWindowTabAlliance.DrawMembersList( force )
+	-- The list holds a row for every member of your own guild and is only seen in the Guild
+	-- Window, so while the window is hidden it is only marked stale, and GuildWindow.OnShown
+	-- rebuilds it. GuildWindowTabAlliance.guilds, which IsPlayerInAlliance reads, is still
+	-- refreshed on every update.
+	if not force and not WindowGetShowing( "GuildWindow" )
+	then
+		GuildWindowTabAlliance.membersListStale = true
+		return
+	end
+	GuildWindowTabAlliance.membersListStale = false
+
 	-- Drawing the Alliance Roster involves 4 things:
 	GuildWindowTabAlliance.PopulateAllianceList()	-- 1) Populate each visible row with with either a Guild Name or a Guild Member
 	GuildWindowTabAlliance.UpdateAllianceList()		-- 2)Filter, 3)Sort, and 4)Update

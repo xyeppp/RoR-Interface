@@ -1004,7 +1004,17 @@ end
 --------------------------------------
 --	Update Functions
 --------------------------------------
-function GuildWindowTabRoster.UpdateMemberList()
+function GuildWindowTabRoster.UpdateMemberList( force )
+    -- Everything below only feeds the Guild Window. Member updates arrive whenever a guildmate
+    -- changes zone, logs in or out, or joins a group, so while the window is hidden the list is
+    -- only marked stale, and GuildWindow.OnShown rebuilds it.
+    if not force and not WindowGetShowing( "GuildWindow" )
+    then
+        GuildWindowTabRoster.memberListStale = true
+        return
+    end
+    GuildWindowTabRoster.memberListStale = false
+
     -- Filter, Sort, and Update
     FilterMemberList()
     SortMemberList()
@@ -1016,7 +1026,10 @@ end
 
 function GuildWindowTabRoster.OnMemberUpdated(memberDataTable)
 	
-	if memberDataTable == nil or GWRosterList.PopulatorIndices == nil then
+	-- Not on GWRosterList.PopulatorIndices (WAR's own check): the list is filled only while the window shows
+	-- (UpdateMemberList), so before it was first opened PopulatorIndices was nil and every login, logout and zone
+	-- change was dropped here, and the roster opened with the stale data.
+	if memberDataTable == nil then
 		return
 	end
 	-- Loop through all the guild members to find the one that we want.

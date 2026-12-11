@@ -242,6 +242,8 @@ zone063,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,0,0,0,0
 zone064,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,0,0,0,0
 zone065,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,0,0,0,0
 zone066,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,0,0,0,0
+zone091,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,23040,9472,62527,48959
+zone092,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,14528,11104,49855,46431
 zone096,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,2650,490,53330,51170
 zone097,pairing001,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,5170,10730,57030,62590
 zone100,pairing002,basemap.dds,basemap.dds,selectmap.dds,selectmap.dds,0,0,65535,65535

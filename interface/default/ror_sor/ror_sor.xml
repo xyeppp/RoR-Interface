@@ -1,7 +1,5 @@
 <Interface xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../Interface.xsd">
   <Assets>
-   
-  
 		<Texture name="SoR_Icon" file="original/SoRicon.dds" />
 		<Texture name="Attack_Icon" file="original/Attack.tga" /> 
 		<Texture name="Fort_4" file="original/Fort_4.tga" /> 			
@@ -99,9 +97,6 @@
 		 <Texture name="SoR_Spot" file="original/Spot2.tga" />		 
 		
   </Assets>
-   <Scripts>
-      <Script file="RoR_SoR.lua" />
-   </Scripts>
    
     <Windows>
 	
@@ -1889,8 +1884,8 @@
 									</Button>		
 
 									<Button name="$parentBUTTON2" inherits="EA_Button_Default"  warnOnTextCropped="false" font="font_clear_small_bold" autoresize="false" textalign="right" layer="overlay" handleinput="true" >
-										<Size><AbsPoint x="140" y="25" /></Size>  
-										<EventHandlers><EventHandler event="OnLButtonUp" function="RoR_SoR.KeepClaimDialog" /></EventHandlers>	
+										<Size><AbsPoint x="140" y="25" /></Size>
+										<EventHandlers><EventHandler event="OnLButtonUp" function="RoR_SoR.KeepUnClaimDialog" /></EventHandlers>
 										<Anchors><Anchor point="right" relativePoint="right" relativeTo="$parent"><AbsPoint x="-5" y="5" /></Anchor></Anchors>
 										<TextColors>
 										<Normal r="255" g="175" b="73" a="255"/>

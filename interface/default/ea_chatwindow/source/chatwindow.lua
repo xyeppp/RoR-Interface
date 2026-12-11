@@ -2167,7 +2167,7 @@ function EA_ChatWindow.AddTabToWindowGroup( wndGroupId, tabId )
     -- set the timestamp state
     LogDisplaySetShowTimestamp( tabLogDisplayName, tab.showTimestamp )
     
-    ButtonSetText( tabName.."Button", tab.tabText )
+    ButtonSetText( tabName.."Button", towstring(tab.tabText or L"") )
     
     local tabButtonWidth, tabButtonHeight = WindowGetDimensions( tabName.."Button" )        
     WindowSetDimensions( tabName, tabButtonWidth, tabButtonHeight)
@@ -2238,7 +2238,7 @@ function EA_ChatWindow.AddTabsToWindowGroup( wndGroupId )
         -- set the timestamp state
         LogDisplaySetShowTimestamp( tabLogDisplayName, tab.showTimestamp )
         
-        ButtonSetText( tabName.."Button", tab.tabText )
+        ButtonSetText( tabName.."Button", towstring(tab.tabText or L"") )
         
         local tabButtonWidth, tabButtonHeight = WindowGetDimensions( tabName.."Button" )        
         WindowSetDimensions( tabName, tabButtonWidth, tabButtonHeight)  

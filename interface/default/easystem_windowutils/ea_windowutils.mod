@@ -24,6 +24,7 @@
             <File name="Source/StatusBar.lua" />
             <File name="Source/Button.lua" />
             <File name="Source/VersatileFrame.xml" />
+			<File name="Source/VersatileFrame.lua" />
             <File name="Source/FullResizeImage.lua"/>
             <File name="Source/BackpackUtilsMediator.lua"/>
         </Files>

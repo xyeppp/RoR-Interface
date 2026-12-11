@@ -63,8 +63,8 @@ function AuctionWindow.Clear()
 end
 
 function AuctionWindow.Show()
-    AuctionWindow.Clear()
 	WindowSetShowing("AuctionWindow", true )
+    AuctionWindow.Clear()
     
     if ( AuctionWindow.currentTabNumber == SELL_TAB )
     then

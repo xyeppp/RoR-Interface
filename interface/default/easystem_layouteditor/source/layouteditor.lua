@@ -454,12 +454,35 @@ end
 
 function LayoutEditor.ShowAllWindows()
 
-    LayoutEditor.ClearSelection() 
-    for _, frame in pairs( LayoutEditor.framesList ) 
-    do       
-        if( frame )
-        then        
-          frame:SetLocked(true)
+    LayoutEditor.ClearSelection()
+    for _, frame in pairs(LayoutEditor.framesList)
+    do
+        if (frame)
+        then
+            frame:SetHidden(false)
+        end
+    end
+end
+
+function LayoutEditor.OnMouseOverHideAllWindows()
+    Tooltips.CreateTextOnlyTooltip(
+        SystemData.ActiveWindow.name,
+        GetStringFromTable(
+            "CustomizeUiStrings",
+            StringTables.CustomizeUi.TEXT_HIDE_WINDOWS_TOOLTIP
+        )
+    )
+    Tooltips.AnchorTooltip(Tooltips.ANCHOR_WINDOW_RIGHT)
+end
+
+function LayoutEditor.HideAllWindows()
+    LayoutEditor.ClearSelection()
+
+    for _, frame in pairs(LayoutEditor.framesList)
+    do
+        if (frame and frame:AllowHiding())
+        then
+            frame:SetHidden(true)
         end
     end
 end
@@ -484,9 +507,14 @@ end
 
 function LayoutEditor.SaveExit()
     LayoutEditor.OnLButtonUpProcessed()
-    LayoutEditor.ReleaseFrames( true )
+    LayoutEditor.ReleaseFrames(true)
     LayoutEditor.End()
-    
+
+    for _, windowData in pairs(LayoutEditor.windowsList)
+    do
+        SaveWindowSettings(windowData)
+    end
+
     ModulesSaveSettings() -- Force the settings files to be written to disk.
 end
 

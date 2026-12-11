@@ -157,6 +157,14 @@
     <landmark iname="Bloodgash Ravine" id="32" mapIcon="1021" x="50152" y="8551">
     	<importance>major</importance>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="33" mapIcon="1005" x="23814" y="55850" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="34" mapIcon="1005" x="39473" y="54824" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <publicQuest iname="Savage Assault" id="68" iconSet="1" x="10148" y="35079">
         <difficulty>normal</difficulty>
         <players min="3" max="6" />

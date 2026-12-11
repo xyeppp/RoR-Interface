@@ -11,10 +11,10 @@
     <landmark iname="Throne Room" id="3" mapIcon="2120" x="32792" y="41144">
         <importance>major</importance>
     </landmark>
-    <landmark iname="Shines Keepin Place" id="4" mapIcon="2129" x="41388" y="28525">
+    <landmark iname="Shineyz Keepin Place" id="4" mapIcon="2129" x="41388" y="28525">
         <importance>major</importance>
     </landmark>
-    <landmark iname="Shines Hall" id="5" mapIcon="2125" x="37181" y="27062">
+    <landmark iname="Shineyz Hall" id="5" mapIcon="2125" x="37181" y="27062">
         <importance>major</importance>
     </landmark>
     <landmark iname="Stunty Diggin Pit" id="6" mapIcon="2121" x="23374" y="40138">
@@ -22,6 +22,10 @@
     </landmark>
     <landmark iname="Temple of Gork" id="7" mapIcon="2117" x="43628" y="40412">
         <importance>major</importance>
+    </landmark>
+    <landmark iname="Blood River Canyon" id="8" mapIcon="1074" x="47255" y="43846">
+        <importance>major</importance>
+		<specialType>1</specialType>
     </landmark>
     <textPoint iname="Bloody Sun Hall" id="20" x="40800" y="17500">
        <font>font_default_text_no_outline</font>

@@ -29,7 +29,7 @@
         </OnInitialize>             
         <OnShutdown>
             <CallFunction name="ActionBarClusterManager.Shutdown" />
-            <CallFunction name="NewAbilityHandler.Initialize" />
+            <CallFunction name="NewAbilityHandler.Shutdown" />
         </OnShutdown>
         <OnUpdate>
             <CallFunction name="ActionBarClusterManager.Update" />

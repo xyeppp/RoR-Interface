@@ -134,9 +134,9 @@ function EA_Window_InteractionRenownTraining.UpdatePlayerResources()
     local pointsSpent     = EA_Window_InteractionRenownTraining.GetPointsSpent()    
     local pointText       = GetStringFormatFromTable("TrainingStrings", StringTables.Training.LABEL_RENOWN_PURSE, { L""..pointsRemaining, L""..pointsSpent } )
     
-    LabelSetText("EA_Window_InteractionRenownTrainingPurseLabel", pointText)  
-    
-    EA_Window_InteractionRenownTraining.RefreshList()  
+    EA_Window_InteractionRenownTraining.SetLabelText("EA_Window_InteractionRenownTrainingPurseLabel", pointText)
+
+    EA_Window_InteractionRenownTraining.RefreshList()
 end
 
 function EA_Window_InteractionRenownTraining.FullRefresh()
@@ -255,9 +255,9 @@ function EA_Window_InteractionRenownTraining.Populate()
         local dependencyText = EA_Window_InteractionRenownTraining.GetDependencyText(advanceData)
         if nil ~= dependencyText
         then
-            LabelSetText(rowFrame.."Req", dependencyText)
+            EA_Window_InteractionRenownTraining.SetLabelText(rowFrame.."Req", dependencyText)
         else
-            LabelSetText(rowFrame.."Req", L"")
+            EA_Window_InteractionRenownTraining.SetLabelText(rowFrame.."Req", L"")
         end
     end
 
@@ -266,14 +266,23 @@ function EA_Window_InteractionRenownTraining.Populate()
     EA_Window_InteractionRenownTraining.UpdateListButtonStates()
 end
 
+-- A label only redraws when the incoming text differs from the first character onwards. Row text
+-- that changes late in the string - "Futile Strikes I" becoming "Futile Strikes II" - leaves the
+-- old glyphs on screen, and because the setter ignores a write matching the stored text, the row
+-- can never recover. Writing a placeholder first forces the redraw.
+function EA_Window_InteractionRenownTraining.SetLabelText(labelFrame, text)
+    LabelSetText(labelFrame, L"x")
+    LabelSetText(labelFrame, text)
+end
+
 function EA_Window_InteractionRenownTraining.PopulateName(rowFrame, advanceData)
     local labelFrame = rowFrame.."Name"
-    
+
     if (advanceData.abilityInfo == nil)
     then
-        LabelSetText(labelFrame, advanceData.advanceName)
+        EA_Window_InteractionRenownTraining.SetLabelText(labelFrame, advanceData.advanceName)
     else
-        LabelSetText(labelFrame, advanceData.abilityInfo.name)
+        EA_Window_InteractionRenownTraining.SetLabelText(labelFrame, advanceData.abilityInfo.name)
     end
 end
 
@@ -302,8 +311,8 @@ function EA_Window_InteractionRenownTraining.PopulateCost(rowFrame, advanceData)
     local moneyLabel = rowFrame.."PointCost"
     
     local priceString = GetStringFormatFromTable("TrainingStrings", StringTables.Training.TEXT_RENOWN_POINT_COST, { L""..advanceData.pointCost } )
-    
-    LabelSetText(moneyLabel, priceString)
+
+    EA_Window_InteractionRenownTraining.SetLabelText(moneyLabel, priceString)
 
 end
         
@@ -321,8 +330,8 @@ function EA_Window_InteractionRenownTraining.PopulateType(rowFrame, advanceData)
         typeText = GetStringFromTable("TrainingStrings", StringTables.Training.LABEL_PASSIVE_TYPE)
     end
     
-    LabelSetText(rowFrame.."Type", typeText)
-    
+    EA_Window_InteractionRenownTraining.SetLabelText(rowFrame.."Type", typeText)
+
 end
 
 function EA_Window_InteractionRenownTraining.SetListRowTints()

@@ -347,7 +347,7 @@ function CharacterWindow.GetWeaponSkillTooltipDesc()
 end
 
 function CharacterWindow.GetInitiativeTooltipDesc()
-    local CritHit = 15 + GameData.Player.battleLevelWithRenown / 4.0 - g_currentInitiative / 100 * 5
+    local CritHit = 10 + GameData.Player.battleLevel / 4.0 - g_currentInitiative / 100 * 5
     -- Adding 100 and then subtracting 100 to be able to show negative numbers
     -- GetBonus always returns a positive number
     CritHit = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_REDUCTION, CritHit + 100) - 100
@@ -392,47 +392,66 @@ function CharacterWindow.GetStatsLabelsTooltipLine2(index)
 end
 
 function CharacterWindow.GetArmorTooltipDesc()
-    local DamReduc = GameData.Player.armorValue / (GameData.Player.battleLevelWithRenown * 44) * .4
-    local DamReduc = DamReduc * 100
+    -- Physical mitigation from armor is hard capped at 75% on the server
+    local DamReduc = Clamp( GameData.Player.armorValue / (GameData.Player.battleLevel * 44) * .4, 0.0, 0.75 ) * 100
     return GetFormatStringFromTable( "Default", StringTables.Default.TEXT_ARMOR_DESC, {wstring.format(L"%.01f",DamReduc)} )
+end
+
+-- The value a base stat has to exceed before diminishing returns kick in.
+-- battleLevel is the effective level the server scales combat with, so it is the bolstered
+-- level while bolster is active and the character's own level otherwise.
+local function GetStatThreshold()
+    local thresholdMult = 25
+    return GameData.Player.battleLevel * thresholdMult + 50
+end
+
+-- Apply diminishing returns and the absolute cap to a base stat value,
+-- this function mirrors StatsInterface.CapStat on the server.
+-- Wounds are only subject to diminishing returns, they are never capped.
+local function CapStat( value, isWounds )
+    if( value < 0 )
+    then
+        return 0
+    end
+
+    local threshold = GetStatThreshold()
+    local capMult = 40
+    local cap = GameData.Player.battleLevel * capMult + 50
+
+    -- After the dimishing returns kick in, we only get half the effectiveness from stats
+    if( value > threshold )
+    then
+        value = ( value - threshold ) / 2 + threshold
+    end
+
+    -- An absolute stat cap.... terrible design, but theoretically only happens if items are being created with bad parameters
+    if( isWounds ~= true and value > cap )
+    then
+        value = cap
+    end
+
+    return value
 end
 
 -- Calculate the value of the stat after diminishing returns has been applied to the current value,
 -- this function tries to mimic the servers behavior
-local function GetEffectiveStatValue( baseValue, currentValue )
-    local thresholdMult = 25
-    local threshold = GameData.Player.battleLevelWithRenown * thresholdMult + 50
-    local capMult = 40
-    local cap = GameData.Player.battleLevelWithRenown * capMult + 50
+local function GetEffectiveStatValue( baseValue, currentValue, isWounds )
+    currentValue = CapStat( currentValue, isWounds )
 
-    -- After the dimishing returns kick in, we only get half the effectiveness from stats
-    if( currentValue > threshold )
-    then
-        currentValue = ( currentValue - threshold ) / 2 + threshold
-    end
-    
-    -- An absolute stat cap.... terrible design, but theoretically only happens if items are being created with bad parameters
-    if( currentValue > cap )
-    then
-        currentValue = cap
-    end
-    
     if( baseValue > currentValue )
     then
         baseValue = currentValue
     end
-    
+
     -- Truncate for nicer output
     baseValue = math.floor( baseValue )
-    currentValue = math.floor( currentValue ) 
-    
+    currentValue = math.floor( currentValue )
+
     return baseValue, currentValue
 end
 
 function CharacterWindow.IsStatDiminished( currentValue )
-    local thresholdMult = 25
-    local threshold = GameData.Player.battleLevelWithRenown * thresholdMult + 50
-    if( currentValue > threshold )
+    if( currentValue > GetStatThreshold() )
     then
         return true
     end
@@ -442,7 +461,7 @@ end
 -- Calculates the reduction in damage from the current resist stat value, takes diminishing returns in account
 -- this function tries to mimic the servers behavior
 local function GetEffectiveResistValue( defense )
-    local attackLevelCoeff = GameData.Player.battleLevelWithRenown * 8.4
+    local attackLevelCoeff = GameData.Player.battleLevel * 8.4
     
     local defenseBeforeSoftCap = 0.4 / 0.2 * attackLevelCoeff
     if ( defense > defenseBeforeSoftCap )
@@ -456,13 +475,14 @@ local function GetEffectiveResistValue( defense )
         attackLevelCoeff = 1.0
     end
     
-    local DamReduc = Clamp( 0.2 * ( defense / attackLevelCoeff ), 0.0, 0.75 );
+    -- Resist mitigation has no cap on the server, damage is only floored at 1 once it is applied
+    local DamReduc = Clamp( 0.2 * ( defense / attackLevelCoeff ), 0.0, 1.0 );
     return DamReduc * 100
 end
 
 -- Checks if resist value is above threshold for dimishing returns
 function CharacterWindow.IsResistDiminished( currentValue )
-    local attackLevelCoeff = GameData.Player.battleLevelWithRenown * 8.4
+    local attackLevelCoeff = GameData.Player.battleLevel * 8.4
     local defenseBeforeSoftCap = 0.4 / 0.2 * attackLevelCoeff
     if ( currentValue > defenseBeforeSoftCap )
     then
@@ -538,9 +558,19 @@ function CharacterWindow.GetSpeedTooltipDesc()
     return L""
 end
 
-function CharacterWindow.GetCritBonusTooltipDesc(bonusType, szAttackType)
-    local critBonusGeneral = CharacterWindow.CalculateValueWithBonus(bonusType, 0)
-    local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonusGeneral)
+-- Heals start from a flat base chance to crit on the server. Damage has no caster side
+-- equivalent, its base chance comes from the target's level and initiative instead.
+local HEAL_CRIT_BASE = 10
+
+-- Chance to critically hit: the attack type's own crit rate and the general crit rate stacked
+-- on top of whatever base chance that attack type starts from.
+local function GetCritChance( bonusType, baseChance )
+    local critChance = CharacterWindow.CalculateValueWithBonus( bonusType, baseChance or 0 )
+    return CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critChance )
+end
+
+function CharacterWindow.GetCritBonusTooltipDesc(bonusType, szAttackType, baseChance)
+    local critBonus = GetCritChance( bonusType, baseChance )
     local Params = {szAttackType, wstring.format(L"%.01f", critBonus)}
     return GetFormatStringFromTable( "Default", StringTables.Default.TEXT_CRIT_BONUS_DESC, Params )
 end
@@ -641,8 +671,7 @@ function CharacterWindow.GetMeleeLabelsTooltip(index)
 		retString = GetString( StringTables.Default.LABEL_SPEED )..L":"..wstring.format( L"%.01f", currentVal )
         return retString
     elseif (6 == index) then
-        local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MELEE, 0)
-        critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+        local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MELEE)
         retString = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"..critBonus..L"%"
         return retString
     elseif (7 == index) then
@@ -691,8 +720,7 @@ function CharacterWindow.GetRangedLabelsTooltip(index)
         local title, desc = GetPowerBonusLabelRanged()
         return title
     elseif (4 == index) then
-        local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_RANGED, 0)
-        critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+        local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_RANGED)
         retString = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"..critBonus..L"%"
         return retString
     elseif (5 == index) then
@@ -741,16 +769,14 @@ function CharacterWindow.GetMagicLabelsTooltip(index)
         local title, desc = GetPowerBonusLabelMagic()
         return title
     elseif (2 == index) then
-        local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MAGIC, 0)
-        critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+        local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MAGIC)
         local retString = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"..critBonus..L"%"
         return retString
     elseif (3 == index) then
         local title, desc = GetPowerBonusLabelHealing()
         return title
     elseif (4 == index) then
-        local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, 0)
-        critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+        local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, HEAL_CRIT_BASE)
         local retString = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"..critBonus..L"%"
         return retString
     elseif (5 == index) then
@@ -776,7 +802,7 @@ function CharacterWindow.GetMagicLabelsTooltipLine2(index)
         local title, desc = GetPowerBonusLabelHealing()
         return desc
     elseif (4 == index) then
-        return CharacterWindow.GetCritBonusTooltipDesc(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, GetString( StringTables.Default.LABEL_HEAL_LOWER ) )
+        return CharacterWindow.GetCritBonusTooltipDesc(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, GetString( StringTables.Default.LABEL_HEAL_LOWER ), HEAL_CRIT_BASE )
     elseif (5 == index) then
         return
     elseif (6 == index) then
@@ -956,7 +982,7 @@ function CharacterWindow.UpdateWoundsLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_WOUNDS )..L":"
     local baseVal = GameData.Player.Stats[GameData.Stats.WOUNDS].baseValue
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_WOUNDS, baseVal )
-    baseVal, currentVal = GetEffectiveStatValue( baseVal, currentVal )   
+    baseVal, currentVal = GetEffectiveStatValue( baseVal, currentVal, true )
     local rightText = L""..currentVal
     g_currentWounds = currentVal
     CharacterWindow.UpdateStatLabel(wndName, leftText, rightText, currentVal, baseVal)
@@ -1054,7 +1080,7 @@ function CharacterWindow.UpdateBlockskillLabel(wndName)
     then
         baseVal = CharacterWindow.equipmentData[GameData.EquipSlots.LEFT_HAND].blockRating / 100 * 3
     end
-    local toughnessValue = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_TOUGHNESS, GameData.Player.Stats[GameData.Stats.TOUGHNESS].baseValue )
+    local toughnessValue = CapStat( CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_TOUGHNESS, GameData.Player.Stats[GameData.Stats.TOUGHNESS].baseValue ) )
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_BLOCK, baseVal ) + toughnessValue / 200
     if( currentVal > 100 )
     then
@@ -1068,7 +1094,7 @@ end
 function CharacterWindow.UpdateParryskillLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_BONUS_PARRY )..L":"
     local baseVal = GameData.Player.Stats[GameData.Stats.PARRYSKILL].baseValue / 100
-    local initiativeValue = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_INITIATIVE, GameData.Player.Stats[GameData.Stats.INITIATIVE].baseValue ) 
+    local initiativeValue = CapStat( CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_INITIATIVE, GameData.Player.Stats[GameData.Stats.INITIATIVE].baseValue ) )
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_PARRY, baseVal ) + initiativeValue / 100 * 3
 
     if( currentVal > 100 )
@@ -1083,7 +1109,7 @@ end
 function CharacterWindow.UpdateEvadeskillLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_BONUS_EVADE )..L":"
     local baseVal = GameData.Player.Stats[GameData.Stats.EVADESKILL].baseValue / 100
-    local initiativeValue = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_INITIATIVE, GameData.Player.Stats[GameData.Stats.INITIATIVE].baseValue ) 
+    local initiativeValue = CapStat( CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_INITIATIVE, GameData.Player.Stats[GameData.Stats.INITIATIVE].baseValue ) )
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_EVADE, baseVal ) + initiativeValue / 100 * 3
     if( currentVal > 100 )
     then
@@ -1097,7 +1123,7 @@ end
 function CharacterWindow.UpdateDisruptskillLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_BONUS_DISRUPT )..L":"
     local baseVal = GameData.Player.Stats[GameData.Stats.DISRUPTSKILL].baseValue / 100
-    local willpowerValue = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_WILLPOWER, GameData.Player.Stats[GameData.Stats.WILLPOWER].baseValue ) 
+    local willpowerValue = CapStat( CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_WILLPOWER, GameData.Player.Stats[GameData.Stats.WILLPOWER].baseValue ) )
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_DISRUPT, baseVal ) + willpowerValue / 100 * 3
     if( currentVal > 100 )
     then
@@ -1111,7 +1137,7 @@ end
 function GetDPSModifier( itemData )
         
     local DPS_MODIFIER_GENERAL_WEAPON = 5
-    local DPS_MODIFIER_GREATER_WEAPON = 7.25
+    local DPS_MODIFIER_GREATER_WEAPON = 7.5
 
     local modifier = DPS_MODIFIER_GENERAL_WEAPON
     if(itemData.isTwoHanded == true and itemData.type ~= GameData.ItemTypes.STAFF)
@@ -1179,14 +1205,19 @@ function CharacterWindow.UpdateMeleeBonusLabel(wndName)
     CharacterWindow.UpdateLabel(wndName, leftText, rightText, currentVal, baseVal)
 end
 
+-- Penetration from weaponskill plus the flat penetration granted by gear, capped at 100%.
+-- Abilities can carry their own penetration on top of this, which no character sheet value covers.
 function CharacterWindow.CalcArmorPenetration()
-    return wstring.format(L"%.01f", ( ( g_currentWeaponskill * ( GameData.Player.battleLevel / GameData.Player.battleLevelWithRenown ) / ( GameData.Player.battleLevel * 7.5 + 50 ) * .25 ) * 100.0 ) )
+    local fromWeaponskill = ( g_currentWeaponskill / ( GameData.Player.battleLevel * 7.5 + 50 ) * .25 ) * 100.0
+    local fromGear = math.max( 0, CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_ARMOR_PENETRATION, 0 ) )
+    return wstring.format(L"%.01f", math.min( 100, fromWeaponskill + fromGear ) )
 end
 
 function CharacterWindow.UpdateArmorPenetrationLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_MELEE_ARMOR_PENETRATION )..L":"
     local baseVal = GameData.Player.Stats[GameData.Stats.WEAPONSKILL].baseValue
     local currentVal = CharacterWindow.CalculateValueWithBonus( GameData.BonusTypes.EBONUS_WEAPONSKILL, baseVal )
+    baseVal, currentVal = GetEffectiveStatValue( baseVal, currentVal )
     g_currentWeaponskill = currentVal
     local rightText = L""..CharacterWindow.CalcArmorPenetration()..L"%"
     CharacterWindow.UpdateLabel(wndName, leftText, rightText, currentVal, baseVal)
@@ -1204,8 +1235,7 @@ end
 
 function CharacterWindow.UpdateMeleeCritBonusLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"
-    local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MELEE, 0)
-    critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+    local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MELEE)
     local rightText = wstring.format(L"%d", critBonus)..L"%"
     local currentVal = critBonus
     local baseVal = 0
@@ -1244,8 +1274,7 @@ end
 
 function CharacterWindow.UpdateRangedCritBonusLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"
-    local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_RANGED, 0)
-    critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+    local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_RANGED)
     local rightText = wstring.format(L"%d", critBonus)..L"%"
     local currentVal = critBonus
     local baseVal = 0
@@ -1260,8 +1289,7 @@ end
 
 function CharacterWindow.UpdateSpellCritBonusLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"
-    local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MAGIC, 0)
-    critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+    local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_MAGIC)
     local rightText = wstring.format(L"%d", critBonus)..L"%"
     local currentVal = critBonus
     local baseVal = 0
@@ -1270,8 +1298,7 @@ end
 
 function CharacterWindow.UpdateSpellHealCritBonusLabel(wndName)
     local leftText = GetString( StringTables.Default.LABEL_CRIT_BONUS )..L":"
-    local critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, 0)
-    critBonus = CharacterWindow.CalculateValueWithBonus(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE, critBonus)
+    local critBonus = GetCritChance(GameData.BonusTypes.EBONUS_CRITICAL_HIT_RATE_HEALING, HEAL_CRIT_BASE)
     local rightText = wstring.format(L"%d", critBonus)..L"%"
     local currentVal = critBonus
     local baseVal = 0

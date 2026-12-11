@@ -331,7 +331,7 @@ function ActionBarClusterManager:UpdateFrameSettings (frame, settingsTable, useD
         -- If this frame has a page selector, scale it as well.  For now we are not scaling end caps, as they look terrible when scaled that much.
         if (frame.m_ActionPage and self.m_Settings)
         then
-            selectorSetting = self.m_Settings:GetActionBarSetting (frame:GetName(), "selector")
+            local selectorSetting = self.m_Settings:GetActionBarSetting (frame:GetName(), "selector")
             
             if (selectorSetting and (selectorSetting ~= ActionBarConstants.HIDE_PAGE_SELECTOR) and frame.m_PageSelectorWindow)
             then
@@ -484,53 +484,64 @@ function ActionBarClusterManager:OnInitializeCustomSettingsForFrame (frame)
     end
 end
 
-function ActionBarClusterManager.LayoutEditorEventHandler (layoutEditorEventCode)
-    if (layoutEditorEventCode == LayoutEditor.EDITING_END)
+function ActionBarClusterManager.LayoutEditorEventHandler(layoutEditorEventCode)
+    if (layoutEditorEventCode ~= LayoutEditor.EDITING_END)
     then
-        local layoutMode = ActionBarClusterManager:GetLayoutMode ()
-        local globalUIScale = InterfaceCore.GetScale()
-        for windowName, customizationData in pairs (ClusterUICustomizationData)
-        do
-            -- For careers without pets, "EA_CareerResourceWindowActionBar" will not exist.
-            if (DoesWindowExist (windowName))
+        return
+    end
+
+    local layoutMode = ActionBarClusterManager:GetLayoutMode()
+    local globalUIScale = InterfaceCore.GetScale()
+
+    for windowName, customizationData in pairs(ClusterUICustomizationData)
+    do
+        -- For careers without pets, "EA_CareerResourceWindowActionBar" will not exist.
+        if (DoesWindowExist(windowName))
+        then
+            local anchorCount = WindowGetAnchorCount(windowName)
+
+            if (anchorCount and anchorCount > 0)
             then
-                
-                local anchorCount = WindowGetAnchorCount (windowName)
-                
-                if (anchorCount and anchorCount > 0)
+                -- These windows should only have one anchor.
+                local point, relativePoint, relativeTo, xoffs, yoffs =
+                    WindowGetAnchor(windowName, 1)
+
+                local windowScale = WindowGetScale(windowName)
+                local isShowing = WindowGetShowing(windowName)
+
+                -- Preserve the manager's show/hide choice independently from
+                -- the Layout Editor's user-hidden choice.
+                local layoutWindowData =
+                    LayoutEditor.windowsList
+                    and LayoutEditor.windowsList[windowName]
+
+                if (layoutWindowData)
                 then
-                    -- Only using the first anchor...relatively safe to assume that these windows will only have one anchor...
-                    local point, relativePoint, relativeTo, xoffs, yoffs = WindowGetAnchor (windowName, 1)
-                    
-                    -- Obtain the rest of the settings for the window
-                    local windowScale   = WindowGetScale (windowName)
-                    local isShowing     = WindowGetShowing (windowName)
-                    
-                    if (windowName == CAREER_WINDOW_NAME)
-                    then
-                        windowName = GameData.Player.career.line
-                    end
-                    
-                    local settingsTable = ActionBarClusterPositions[layoutMode][windowName]
-                    
-                    if (settingsTable)
-                    then
-                        settingsTable.Point         = point
-                        settingsTable.RelativePoint = relativePoint
-                        settingsTable.RelativeTo    = relativeTo
-                        settingsTable.XOffset       = xoffs
-                        settingsTable.YOffset       = yoffs
-                        
-                        -- We just want to save off the scale of the window in comparision to a UI scale of 1
-                        -- We will take into account the global scale when we set the scale of the window in
-                        -- Update frame settings. This fixes all bugs with the action bars resetting their scale
-                        -- when the global scale is different then when we saved the scale.
-                        settingsTable.scale         = windowScale / globalUIScale
-                        settingsTable.showing       = isShowing
-                    end
+                    isShowing = not layoutWindowData.isAppHidden
                 end
-                
+
+                local settingsKey = windowName
+                if (windowName == CAREER_WINDOW_NAME)
+                then
+                    settingsKey = GameData.Player.career.line
+                end
+
+                local settingsTable =
+                    ActionBarClusterPositions[layoutMode][settingsKey]
+
+                if (settingsTable)
+                then
+                    settingsTable.Point = point
+                    settingsTable.RelativePoint = relativePoint
+                    settingsTable.RelativeTo = relativeTo
+                    settingsTable.XOffset = xoffs
+                    settingsTable.YOffset = yoffs
+
+                    -- Store scale relative to global UI scale.
+                    settingsTable.scale = windowScale / globalUIScale
+                    settingsTable.showing = isShowing
+                end
             end
-        end    
+        end
     end
 end

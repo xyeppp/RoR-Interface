@@ -2557,6 +2557,7 @@
     <Icon id="5114" texture="Textures/Abi_ch_RoilingWinds.dds" name="" />
     <Icon id="5115" texture="Textures/Abi_ch_SiphonVitality.dds" name="" />
     <Icon id="5116" texture="Textures/Abi_ch_TumultuousWarping.dds" name="" />
+    <Icon id="5117" texture="Textures/abi_goblin_rollingwaaagh.dds" name="" />
     <Icon id="5118" texture="Textures/Abi_ch_TzeentchsVision.dds" name="" />
     <Icon id="5119" texture="Textures/Abi_ch_RitualOfFragility.dds" name="" />
     <Icon id="5120" texture="Textures/Abi_ch_MarkOfDarkGlory.dds" name="" />
@@ -3911,6 +3912,12 @@
     <Icon id="11050" texture="Textures/abi_de_soulenergy.dds" name="" />
     <Icon id="11051" texture="Textures/abi_de_terrifyingaura.dds" name="" />
     <Icon id="11052" texture="Textures/abi_de_daggerstorm.dds" name="Dagger Storm" />
+    <Icon id="11053" texture="Textures/abi_de_dhar_wind.dds" name="SO Dhar Wind" />
+    <Icon id="11054" texture="Textures/abi_de_shatterenchantment_02.dds" name="WE Shatter Enchantment" />
+    <Icon id="11055" texture="Textures/abi_em_nova_02.dds" name="BW Nova" />
+    <Icon id="11056" texture="Textures/abi_em_backdraft.dds" name="BW Backdraft" />
+    <Icon id="11057" texture="Textures/abi_ch_daemonic_armor.dds" name="CC Demonic Armor" />
+    <Icon id="11058" texture="Textures/abi_de_fist_of_khaine.dds" name="DK Fist of Khaine" />
     <Icon id="11200" texture="Textures/DE_Crossbow_T1_01.dds" name="" />
     <Icon id="11201" texture="Textures/DE_Dagger_1H_T1_01.dds" name="" />
     <Icon id="11202" texture="Textures/DE_Dagger_1H_T1_02.dds" name="" />
@@ -5756,6 +5763,65 @@
     <Icon id="15562" texture="Textures/ring28_copper_moonstone.dds" name="" />
     <Icon id="15563" texture="Textures/ring29_platinum_moonstone.dds" name="" />
     <Icon id="15564" texture="Textures/ring30_iron_moonstone.dds" name="" />
+    <Icon id="15565" texture="Textures/cloak_bs_tharignan_01.dds" name="" />
+    <Icon id="15566" texture="Textures/cloak_bs_slaurith_01.dds" name="" />
+    <Icon id="15567" texture="Textures/cloak_bs_kaarn_01.dds" name="" />
+    <Icon id="15568" texture="Textures/cloak_bs_varithrok_01.dds" name="" />
+    <Icon id="15569" texture="Textures/cloak_t3_dun_brc_ch_01.dds" name="" />
+    <Icon id="15570" texture="Textures/cloak_t3_dun_brc_de_01.dds" name="" />
+    <Icon id="15571" texture="Textures/cloak_t3_dun_brc_gs_01.dds" name="" />
+    <Icon id="15572" texture="Textures/cloak_t3_dun_sfp_dw_01.dds" name="" />
+    <Icon id="15573" texture="Textures/cloak_t3_dun_sfp_em_01.dds" name="" />
+    <Icon id="15574" texture="Textures/cloak_t3_dun_sfp_he_01.dds" name="" />
+    <Icon id="15575" texture="Textures/cloak_wb_leader_des_01a.dds" name="" />
+    <Icon id="15576" texture="Textures/cloak_wb_leader_des_01b.dds" name="" />
+    <Icon id="15577" texture="Textures/cloak_wb_leader_ord_01a.dds" name="" />
+    <Icon id="15578" texture="Textures/cloak_wb_leader_ord_01b.dds" name="" />
+    <Icon id="15579" texture="Textures/cloak_anni_war_18_01.dds" name="" />
+    <Icon id="15580" texture="Textures/cloak_anni_war_18_02.dds" name="" />
+    <Icon id="15581" texture="Textures/all_bit_lv_dralel_02.dds" name="" />
+    <Icon id="15582" texture="Textures/all_bit_lv_sarthain_02.dds" name="" />
+    <Icon id="15583" texture="Textures/all_bit_lv_sechar_02.dds" name="" />
+    <Icon id="15584" texture="Textures/all_bit_lv_nkari_02.dds" name="" />
+    <Icon id="15585" texture="Textures/hat_mentor_01.dds" name="" />
+    <Icon id="15586" texture="Textures/itm_ge_minecart_wheel_01.dds" name="" />
+    <Icon id="15587" texture="Textures/itm_ge_largerusticpaintbrush_black.dds" name="" />
+    <Icon id="15588" texture="Textures/itm_ge_largerusticpaintbrush_white.dds" name="" />
+    <Icon id="15589" texture="Textures/dw_shield_t3_03_angkul_gold.dds" name="" />
+    <Icon id="15590" texture="Textures/dw_shield_t3_03_angkul_silver.dds" name="" />
+    <Icon id="15591" texture="Textures/gs_shield_t3_dw03_slimefeetz_gold.dds" name="" />
+    <Icon id="15592" texture="Textures/gs_shield_t3_dw03_slimefeetz_silver.dds" name="" />
+    <Icon id="15593" texture="Textures/all_bit_lv_nkari_01.dds" name="" />
+    <Icon id="15594" texture="Textures/cloak_marchgreenskins_ch_01.dds" name="" />
+    <Icon id="15595" texture="Textures/cloak_marchgreenskins_de_01.dds" name="" />
+    <Icon id="15596" texture="Textures/cloak_marchgreenskins_dw_01.dds" name="" />
+    <Icon id="15597" texture="Textures/cloak_marchgreenskins_em_01.dds" name="" />
+    <Icon id="15598" texture="Textures/cloak_marchgreenskins_go_01.dds" name="" />
+    <Icon id="15599" texture="Textures/cloak_marchgreenskins_he_01.dds" name="" />
+    <Icon id="15600" texture="Textures/cloak_marchgreenskins_or_01.dds" name="" />
+    <Icon id="15601" texture="Textures/cloak_marchgreenskins_generic_01.dds" name="" />
+    <Icon id="15602" texture="Textures/cloak_t3dungeon_brc_01.dds" name="" />
+    <Icon id="15603" texture="Textures/cloak_t3dungeon_sfp_01.dds" name="" />
+    <Icon id="15604" texture="Textures/npc_ch_bankerdisk_01_slaanesh.dds" name="" />
+    <Icon id="15605" texture="Textures/ch_disk_light_09_sla.dds" name="" />
+    <Icon id="15606" texture="Textures/cloak_dmr_05.dds" name="" />
+    <Icon id="15607" texture="Textures/cloak_dmr_06.dds" name="" />
+    <Icon id="15608" texture="Textures/cloak_slaanesh_champion.dds" name="" />
+    <Icon id="15609" texture="Textures/mask_de_executioner_01.dds" name="" />
+    <Icon id="15610" texture="Textures/mask_de_sos_01.dds" name="" />
+    <Icon id="15611" texture="Textures/mask_dmr_slaanesh_happy.dds" name="" />
+    <Icon id="15612" texture="Textures/mask_dmr_slaanesh_sad.dds" name="" />
+    <Icon id="15613" texture="Textures/hat_fox_01_red.dds" name="" />
+    <Icon id="15614" texture="Textures/hat_fox_01_white.dds" name="" />
+    <Icon id="15615" texture="Textures/hat_fox_01_brown.dds" name="" />
+    <Icon id="15616" texture="Textures/van_jackolantern_01_slaanesh_purple.dds" name="" />
+    <Icon id="15617" texture="Textures/van_jackolantern_01_slaanesh_porcelain.dds" name="" />
+    <Icon id="15618" texture="Textures/cloak_pirate_03.dds" name="" />
+    <Icon id="15619" texture="Textures/cloak_pirate_04.dds" name="" />
+    <Icon id="15620" texture="Textures/cloak_pirate_05.dds" name="" />
+    <Icon id="15621" texture="Textures/cloak_pirate_06.dds" name="" />
+    <Icon id="15622" texture="Textures/hat_pirate_21_01.dds" name="" />
+    <Icon id="15623" texture="Textures/hat_pirate_22_01.dds" name="" />
     <Icon id="20065" texture="Textures/20065.dds" name="" />
     <Icon id="20066" texture="Textures/20066.dds" name="" />
     <Icon id="20067" texture="Textures/20067.dds" name="" />
@@ -6220,6 +6286,54 @@
     <Icon id="20613" texture="Textures/itm_mc_transmuting_rare_02.dds" name="" />
     <Icon id="20614" texture="Textures/itm_mc_transmuting_rare_03.dds" name="" />
     <Icon id="20615" texture="Textures/itm_mc_transmuting_rare_04.dds" name="" />
+    <Icon id="21000" texture="Textures/Itm_ge_bottle01_indigo.dds" name="" />
+    <Icon id="21001" texture="Textures/Itm_ge_bottle02_indigo.dds" name="" />
+    <Icon id="21002" texture="Textures/Itm_ge_bottle03_indigo.dds" name="" />
+    <Icon id="21003" texture="Textures/Itm_ge_bottle04_indigo.dds" name="" />
+    <Icon id="21004" texture="Textures/Itm_ge_bottle05_indigo.dds" name="" />
+    <Icon id="21005" texture="Textures/Itm_ge_bottle06_indigo.dds" name="" />
+    <Icon id="21006" texture="Textures/Itm_ge_bottle07_indigo.dds" name="" />
+    <Icon id="21007" texture="Textures/Itm_ge_bottle08_indigo.dds" name="" />
+    <Icon id="21008" texture="Textures/Itm_ge_bottle09_indigo.dds" name="" />
+    <Icon id="21009" texture="Textures/Itm_ge_bottle10_indigo.dds" name="" />
+    <Icon id="21010" texture="Textures/Itm_ge_bottle11_indigo.dds" name="" />
+    <Icon id="21011" texture="Textures/Itm_ge_bottle012_indigo.dds" name="" />
+    <Icon id="21012" texture="Textures/Itm_ge_bottle01_bronze.dds" name="" />
+    <Icon id="21013" texture="Textures/Itm_ge_bottle02_bronze.dds" name="" />
+    <Icon id="21014" texture="Textures/Itm_ge_bottle03_bronze.dds" name="" />
+    <Icon id="21015" texture="Textures/Itm_ge_bottle04_bronze.dds" name="" />
+    <Icon id="21016" texture="Textures/Itm_ge_bottle05_bronze.dds" name="" />
+    <Icon id="21017" texture="Textures/Itm_ge_bottle06_bronze.dds" name="" />
+    <Icon id="21018" texture="Textures/Itm_ge_bottle07_bronze.dds" name="" />
+    <Icon id="21019" texture="Textures/Itm_ge_bottle08_bronze.dds" name="" />
+    <Icon id="21020" texture="Textures/Itm_ge_bottle09_bronze.dds" name="" />
+    <Icon id="21021" texture="Textures/Itm_ge_bottle10_bronze.dds" name="" />
+    <Icon id="21022" texture="Textures/Itm_ge_bottle11_bronze.dds" name="" />
+    <Icon id="21023" texture="Textures/Itm_ge_bottle012_bronze.dds" name="" />
+    <Icon id="21024" texture="Textures/Itm_ge_bottle01_silver.dds" name="" />
+    <Icon id="21025" texture="Textures/Itm_ge_bottle02_silver.dds" name="" />
+    <Icon id="21026" texture="Textures/Itm_ge_bottle03_silver.dds" name="" />
+    <Icon id="21027" texture="Textures/Itm_ge_bottle04_silver.dds" name="" />
+    <Icon id="21028" texture="Textures/Itm_ge_bottle05_silver.dds" name="" />
+    <Icon id="21029" texture="Textures/Itm_ge_bottle06_silver.dds" name="" />
+    <Icon id="21030" texture="Textures/Itm_ge_bottle07_silver.dds" name="" />
+    <Icon id="21031" texture="Textures/Itm_ge_bottle08_silver.dds" name="" />
+    <Icon id="21032" texture="Textures/Itm_ge_bottle09_silver.dds" name="" />
+    <Icon id="21033" texture="Textures/Itm_ge_bottle10_silver.dds" name="" />
+    <Icon id="21034" texture="Textures/Itm_ge_bottle11_silver.dds" name="" />
+    <Icon id="21035" texture="Textures/Itm_ge_bottle012_silver.dds" name="" />
+    <Icon id="21036" texture="Textures/itm_crate_potioncrate1.dds" name="crate icons" />
+    <Icon id="21037" texture="Textures/itm_crate_potioncrate2.dds" name="crate icons" />
+    <Icon id="21038" texture="Textures/itm_crate_potioncrate3.dds" name="crate icons" />
+    <Icon id="21039" texture="Textures/itm_crate_potioncrate4.dds" name="crate icons" />
+    <Icon id="21040" texture="Textures/itm_crate_potioncrate5.dds" name="crate icons" />
+    <Icon id="21041" texture="Textures/itm_crate_potioncrate6.dds" name="crate icons" />
+    <Icon id="21042" texture="Textures/itm_crate_potioncrate7.dds" name="crate icons" />
+    <Icon id="21043" texture="Textures/itm_crate_potioncrate8.dds" name="crate icons" />
+    <Icon id="21044" texture="Textures/itm_crate_potioncrate9.dds" name="crate icons" />
+    <Icon id="21045" texture="Textures/itm_crate_potioncrate10.dds" name="crate icons" />
+    <Icon id="21046" texture="Textures/itm_crate_potioncrate11.dds" name="crate icons" />
+    <Icon id="21047" texture="Textures/itm_crate_potioncrate12.dds" name="crate icons" />
     <Icon id="22250" texture="Textures/statbuff_vigor.dds" name="" />
     <Icon id="22251" texture="Textures/statbuff_acumen.dds" name="" />
     <Icon id="22252" texture="Textures/statbuff_agility.dds" name="" />
@@ -6745,6 +6859,7 @@
     <Icon id="27039" texture="Textures/itm_tk_goldencartouche.dds" name="" />
     <Icon id="27040" texture="Textures/itm_tk_sacredfunerarymask.dds" name="" />
     <Icon id="27041" texture="Textures/itm_tk_silverscarab.dds" name="" />
+    <Icon id="28000" texture="Textures/itm_me_BottomlessBowelofMud.dds" name="" />
     <Icon id="28200" texture="Textures/glyphs_tk_ankh.dds" name="" />
     <Icon id="28201" texture="Textures/glyphs_tk_boat.dds" name="" />
     <Icon id="28202" texture="Textures/glyphs_tk_horse.dds" name="" />

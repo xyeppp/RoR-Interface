@@ -9,12 +9,12 @@ EA_Window_AdvancedWar.relicData     = nil
 
 
 -- Keep IDs for Fortresses to Ensure Proper Layout in the UI
-EA_Window_AdvancedWar.FORTRESS_DWARF        = 101
-EA_Window_AdvancedWar.FORTRESS_GREENSKIN    = 102
-EA_Window_AdvancedWar.FORTRESS_EMPIRE       = 103
-EA_Window_AdvancedWar.FORTRESS_CHAOS        = 104
-EA_Window_AdvancedWar.FORTRESS_HIGH_ELF     = 105
-EA_Window_AdvancedWar.FORTRESS_DARK_ELF     = 106
+EA_Window_AdvancedWar.FORTRESS_CHAOS       = 1 -- The Maw
+EA_Window_AdvancedWar.FORTRESS_EMPIRE      = 2 -- Reikwald
+EA_Window_AdvancedWar.FORTRESS_DARK_ELF    = 3 -- Fell Landing
+EA_Window_AdvancedWar.FORTRESS_HIGH_ELF    = 4 -- Shining Way
+EA_Window_AdvancedWar.FORTRESS_GREENSKIN   = 5 -- Butchers Pass
+EA_Window_AdvancedWar.FORTRESS_DWARF       = 6 -- Stonewatch
 
 -- Tab Information
 EA_Window_AdvancedWar.numSubAreas   = 4
@@ -220,46 +220,53 @@ function EA_Window_AdvancedWar.HandleFortressUpdate()
     
     EA_Window_AdvancedWar.fortressData = GetFortressStatuses()
         
-  if (EA_Window_AdvancedWar.fortressData~=nil) then 
-    for index, data in ipairs( EA_Window_AdvancedWar.fortressData ) 
-	do	    
-        local keepId        = EA_Window_AdvancedWar.fortressData[index].id
-        local labelName     = EA_Window_AdvancedWar.FortressUIDetails[keepId].ui .. "Name"
-        local labelOwner    = EA_Window_AdvancedWar.FortressUIDetails[keepId].ui .. "Owner"
-        
-        LabelSetText(labelName, GetStringFromTable("RvRCityStrings", EA_Window_AdvancedWar.FortressUIDetails[keepId].name))  
-        
-        local hasOwner = false
-        if (EA_Window_AdvancedWar.fortressData[index].currentOwningGuild == nil) or (wstring.len(EA_Window_AdvancedWar.fortressData[index].currentOwningGuild) < 1)
-        then        
-            LabelSetText(labelOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_UNCLAIMED))
-        else
-            hasOwner = true
-            LabelSetText(labelOwner, EA_Window_AdvancedWar.fortressData[index].currentOwningGuild)
-        end
-                
-        ToggleSubareaUIElements(EA_Window_AdvancedWar.FortressUIDetails[keepId].tab, EA_Window_AdvancedWar.FortressUIDetails[keepId].homerealm, hasOwner)
-        
-        for subareaIndex, subareaData in ipairs( EA_Window_AdvancedWar.fortressData[index] )
+    if (EA_Window_AdvancedWar.fortressData ~= nil) then 
+        for index, data in ipairs(EA_Window_AdvancedWar.fortressData)
         do
-            local subareaId         = subareaData.id
-            local labelSubareaOwner = EA_Window_AdvancedWar.FortressUIDetails[keepId].ui .. "Subarea" .. subareaId
-                        
-            if(hasOwner == true)
-            then                
-                if (subareaData.currentOwningGuild == nil) or (wstring.len(subareaData.currentOwningGuild) < 1)
-                then
-                    LabelSetText(labelSubareaOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_SUBAREA_UNCLAIMED))
-                else            
-                    LabelSetText(labelSubareaOwner, subareaData.currentOwningGuild)
-                end
+            local keepId = data.id -- CHANGED: use this record's ID
+            local fortressUI = EA_Window_AdvancedWar.FortressUIDetails[keepId] -- ADDED: look up its UI entry
+
+            if (fortressUI == nil) -- ADDED: status lists can include non-fortress records
+            then
+                -- DEBUG(L"AdvancedWar skipping unmapped id=" .. StringToWString(tostring(keepId))) -- ADDED: temporary diagnostic
+                continue -- ADDED: skip this record instead of indexing nil
+            end
+
+            local labelName = fortressUI.ui .. "Name" -- CHANGED: use the validated UI entry
+            local labelOwner = fortressUI.ui .. "Owner" -- CHANGED: use the validated UI entry
+            
+            LabelSetText(labelName, GetStringFromTable("RvRCityStrings", fortressUI.name)) -- CHANGED: use the validated UI entry
+            
+            local hasOwner = false
+            if (data.currentOwningGuild == nil) or (wstring.len(data.currentOwningGuild) < 1) -- CHANGED: use the current record
+            then        
+                LabelSetText(labelOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_UNCLAIMED))
             else
-                LabelSetText(labelSubareaOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_SUBAREA_UNCLAIMED))
+                hasOwner = true
+                LabelSetText(labelOwner, data.currentOwningGuild) -- CHANGED: use the current record
+            end
+                    
+            ToggleSubareaUIElements(fortressUI.tab, fortressUI.homerealm, hasOwner) -- CHANGED: use the validated UI entry
+            
+            for subareaIndex, subareaData in ipairs(data) -- CHANGED: iterate this record's subareas
+            do
+                local subareaId = subareaData.id
+                local labelSubareaOwner = fortressUI.ui .. "Subarea" .. subareaId -- CHANGED: use the validated UI entry
+                            
+                if (hasOwner == true)
+                then                
+                    if (subareaData.currentOwningGuild == nil) or (wstring.len(subareaData.currentOwningGuild) < 1)
+                    then
+                        LabelSetText(labelSubareaOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_SUBAREA_UNCLAIMED))
+                    else            
+                        LabelSetText(labelSubareaOwner, subareaData.currentOwningGuild)
+                    end
+                else
+                    LabelSetText(labelSubareaOwner, GetStringFromTable("RvRCityStrings", StringTables.RvRCity.LABEL_FORTRESS_SUBAREA_UNCLAIMED))
+                end
             end
         end
-        
-	end
-  end
+    end
 end
 
 function EA_Window_AdvancedWar.UpdateRelicStatusInterfaceElements( relicRealm, status, relicUIName )

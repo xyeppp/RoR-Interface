@@ -131,6 +131,16 @@ local function UpdatePlayerList()
 
 end
 
+-- ListBoxSetDisplayOrder refills every visible row and runs UpdatePlayerRow,
+-- and the client does that even while the window is hidden. So the list is
+-- only rebuilt while the window is showing; OnShown rebuilds it from the
+-- current data.
+local function UpdateShownPlayerList()
+	if WindowGetShowing("RoRGroupScoreboard") then
+		UpdatePlayerList()
+	end
+end
+
 -- The format is: GRP_STATS=<charid>:<stat1value>;<stat2value>;<stat3value>;<stat4value>|<charid>:<stat1value>;<stat2value>;<stat3value>;<stat4value>
 local function UpdatePlayerData()
 
@@ -141,43 +151,43 @@ local function UpdatePlayerData()
 
 	if v == nil or v.name == nil then
 		d(L"removed")
-		RoRGroupScoreboard.playersDataRaw[charId] = nil	
-		UpdatePlayerList()
+		RoRGroupScoreboard.playersDataRaw[charId] = nil
+		UpdateShownPlayerList()
 		return
 	end
 
-	--d(v)
-	--RoRGroupScoreboard.playersData = {}
+	-- Each player keeps one record that every update refills, rather than a
+	-- new 20-key table per packet.
+	local record = RoRGroupScoreboard.playersDataRaw[charId]
+	if record == nil then
+		record = {}
+		RoRGroupScoreboard.playersDataRaw[charId] = record
+	end
 
-	--for charId,v in pairs(RoRGroupScoreboard.playersDataString.entries) do
+	record.name = towstring(v.name)
+	record.careerIcon = Icons.GetCareerIconIDFromCareerLine(tonumber(v.career))
+	record.archtype = tonumber(v.archetype)
+	record.career = v.career
+	record.groupkills = tonumber(v.kills)
+	record.deaths = tonumber(v.deaths)
+	record.deathblows = tonumber(v.deathBlows)
+	record.damagedealt = tonumber(v.damage)
+	record.healingdealt = tonumber(v.healing)
+	record.protection = tonumber(v.protection)
+	record.charId = tonumber(charId)
 
-        RoRGroupScoreboard.playersDataRaw[charId] = {}
-        RoRGroupScoreboard.playersDataRaw[charId].name = towstring(v.name)
-        RoRGroupScoreboard.playersDataRaw[charId].careerIcon = Icons.GetCareerIconIDFromCareerLine(tonumber(v.career))
-        RoRGroupScoreboard.playersDataRaw[charId].archtype = tonumber(v.archetype)
-        RoRGroupScoreboard.playersDataRaw[charId].career = v.career
-        RoRGroupScoreboard.playersDataRaw[charId].groupkills= tonumber(v.kills)
-        RoRGroupScoreboard.playersDataRaw[charId].deaths = tonumber(v.deaths)
-        RoRGroupScoreboard.playersDataRaw[charId].deathblows = tonumber(v.deathBlows)
-        RoRGroupScoreboard.playersDataRaw[charId].damagedealt = tonumber(v.damage)
-        RoRGroupScoreboard.playersDataRaw[charId].healingdealt = tonumber(v.healing)
-        RoRGroupScoreboard.playersDataRaw[charId].protection = tonumber(v.protection)
-		RoRGroupScoreboard.playersDataRaw[charId].charId = tonumber(charId)
+	record.killsSolo = tonumber(v.killsSolo)
+	record.killDamage = tonumber(v.killDamage)
+	record.healingSelf = tonumber(v.healingSelf)
+	record.healingOthers = tonumber(v.healingOthers)
+	record.protectionSelf = tonumber(v.protectionSelf)
+	record.protectionOthers = tonumber(v.protectionOthers)
+	record.damageReceived = tonumber(v.damageReceived)
+	record.resurrectionsDone = tonumber(v.resurrectionsDone)
+	record.healingReceived = tonumber(v.healingReceived)
+	record.protectionReceived = tonumber(v.protectionReceived)
 
-
-        RoRGroupScoreboard.playersDataRaw[charId].killsSolo = tonumber(v.killsSolo)
-		RoRGroupScoreboard.playersDataRaw[charId].killDamage = tonumber(v.killDamage)
-		RoRGroupScoreboard.playersDataRaw[charId].healingSelf = tonumber(v.healingSelf)
-		RoRGroupScoreboard.playersDataRaw[charId].healingOthers = tonumber(v.healingOthers)
-		RoRGroupScoreboard.playersDataRaw[charId].protectionSelf = tonumber(v.protectionSelf)
-		RoRGroupScoreboard.playersDataRaw[charId].protectionOthers = tonumber(v.protectionOthers)
-		RoRGroupScoreboard.playersDataRaw[charId].damageReceived = tonumber(v.damageReceived)
-		RoRGroupScoreboard.playersDataRaw[charId].resurrectionsDone = tonumber(v.resurrectionsDone)		
-		RoRGroupScoreboard.playersDataRaw[charId].healingReceived = tonumber(v.healingReceived)		
-		RoRGroupScoreboard.playersDataRaw[charId].protectionReceived = tonumber(v.protectionReceived)				
-	--end
-
-    UpdatePlayerList()
+	UpdateShownPlayerList()
 end
 
 ----------------------------------------------------------------
@@ -226,12 +236,12 @@ function RoRGroupScoreboard.GROUP_UPDATED(...)
 if RoRGroupScoreboard.IsInParty == false then
 		if PartyUtils.IsPartyActive() or IsWarBandActive() then
 			RoRGroupScoreboard.playersDataRaw = {}
-			UpdatePlayerList()
+			UpdateShownPlayerList()
 		end
 end
 
 RoRGroupScoreboard.IsInParty = PartyUtils.IsPartyActive() or IsWarBandActive()
-UpdatePlayerList()
+UpdateShownPlayerList()
 end
 
 function RoRGroupScoreboard.Packet(text)
@@ -239,10 +249,7 @@ local text = string.gsub(text,"GRP_STATS:","")
 local RoRGroupScoreboardTable = json.decode(text)
 
 		RoRGroupScoreboard.playersDataString = RoRGroupScoreboardTable
-		--RoRGroupScoreboard.playersData = nil
-      --  if ( WindowGetShowing( "RoRGroupScoreboard" )) then
-            UpdatePlayerData()
-        --end
+		UpdatePlayerData()
 end
 
 function RoRGroupScoreboard.ToggleShowing()
@@ -255,7 +262,7 @@ end
 
 function RoRGroupScoreboard.OnShown()
     WindowUtils.OnShown()
-    UpdatePlayerData()
+    UpdatePlayerList()
 end
 
 function RoRGroupScoreboard.OnHidden()

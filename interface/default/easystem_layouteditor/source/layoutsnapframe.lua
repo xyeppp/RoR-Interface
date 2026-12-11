@@ -19,10 +19,9 @@ LayoutSnapFrame.SNAP_PAIRS =
     {LayoutFrame.ANCHOR_POINT_TOP_RIGHT,        LayoutFrame.ANCHOR_POINT_TOP_LEFT },
     {LayoutFrame.ANCHOR_POINT_LEFT,             LayoutFrame.ANCHOR_POINT_RIGHT },
     {LayoutFrame.ANCHOR_POINT_RIGHT,            LayoutFrame.ANCHOR_POINT_LEFT },
-    {LayoutFrame.ANCHOR_POINT_RIGHT,            LayoutFrame.ANCHOR_POINT_LEFT },
     {LayoutFrame.ANCHOR_POINT_BOTTOM_LEFT,      LayoutFrame.ANCHOR_POINT_BOTTOM_RIGHT },
     {LayoutFrame.ANCHOR_POINT_BOTTOM_LEFT,      LayoutFrame.ANCHOR_POINT_TOP_LEFT },
-    {LayoutFrame.ANCHOR_POINT_BOTTOM,           LayoutFrame.ANCHOR_POINT_TOP },    
+    {LayoutFrame.ANCHOR_POINT_BOTTOM,           LayoutFrame.ANCHOR_POINT_TOP },
     {LayoutFrame.ANCHOR_POINT_BOTTOM_RIGHT,     LayoutFrame.ANCHOR_POINT_TOP_RIGHT },
     {LayoutFrame.ANCHOR_POINT_BOTTOM_RIGHT,     LayoutFrame.ANCHOR_POINT_BOTTOM_LEFT },
 }
@@ -94,7 +93,7 @@ function LayoutSnapFrame:Update()
         then
         
             self.m_lastPosition.x = screenX
-            self.m_lastPosition.x = screenY
+            self.m_lastPosition.y = screenY
             self:FindSnap()
         end
     end

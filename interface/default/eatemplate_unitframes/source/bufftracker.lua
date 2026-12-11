@@ -8,7 +8,7 @@ SHOW_BUFF_FRAME_TIMER_LABELS = true
 HIDE_BUFF_FRAME_TIMER_LABELS = false
 
 local BUFF_FADE_START           = 10    -- The time remaining on a buff at which the buff begins to fade out
-local BUFF_TOOLTIP_UPDATE_ALL   = true  -- update all fields in the buff tooltip 
+local BUFF_TOOLTIP_UPDATE_ALL   = true  -- update all fields in the buff tooltip
 local BUFF_TOOLTIP_UPDATE_TIME  = false -- only update the time field in the buff tooltip
 local g_currentMouseOverBuff    = nil   -- Used to update the current buff tooltip...
 
@@ -146,7 +146,7 @@ function BuffFrame.OnMouseOver()
     then
         return
     end
-    
+
     local buffData = buffFrame.m_buffData
     if ( IsValidBuff( buffData ) )
     then
@@ -255,6 +255,8 @@ function BuffTracker:Create( windowName, parentName, initialAnchor, buffTargetTy
         m_maxBuffs      = maxBuffCount,     -- How many windows this bufftracker creates...
         m_buffFrames    = {},
         m_buffRowStride = buffRowStride,    -- Number of buffs per row
+        m_sortedBuffData = {},              -- Scratch array, reused by OnBuffsChanged
+        m_sortedBuffCount = 0,              -- How much of it the last fill used
     }
 
     local currentAnchor = initialAnchor
@@ -329,7 +331,7 @@ function BuffTracker:UpdateBuffs( updatedBuffsTable, isFullList )
     then
         return
     end
-    
+
     if ( isFullList )
     then
         -- This is a full update, so we'll clear first.
@@ -384,21 +386,39 @@ local function SortBuffs( buff1, buff2 )
 end
 
 function BuffTracker:OnBuffsChanged()
-    -- Our buff data is a map-type container, not an array.
-    -- So we'll make a table of the data for sorting.
-    local sortedBuffData = {}
+    -- Our buff data is a map-type container, not an array, so it has to be
+    -- copied into an array to be sorted. The array lives on the tracker and is
+    -- refilled in place: Lua does not shrink a table's array part when entries
+    -- are set to nil, so once it has reached its high-water mark this stops
+    -- reallocating. That matters because this runs on every single effect
+    -- change, and a keep lord in a large fight carries enough effects for the
+    -- array to reach 256 entries - growing there from empty costs a realloc and
+    -- a copy per doubling.
+    local sortedBuffData = self.m_sortedBuffData
 
-    -- Fill the table.
+    -- Fill the array, then clear only as far as the previous fill reached.
+    -- table.sort is the one consumer that needs the count implicitly: it sorts
+    -- 1..#t and takes no range, so entries past the end have to be nil or last
+    -- call's stale effects would sort into the displayed slots. Everything else
+    -- here is handed maxBuffIndex directly. Clearing is bounded by the previous
+    -- count rather than #, so it does nothing at all while the effect count is
+    -- steady, and setting array slots to nil never reallocates.
+    local maxBuffIndex = 0
     for _, buffData in pairs( self.m_buffData )
     do
-        table.insert( sortedBuffData, buffData )
+        maxBuffIndex = maxBuffIndex + 1
+        sortedBuffData[ maxBuffIndex ] = buffData
     end
+    for index = self.m_sortedBuffCount, maxBuffIndex + 1, -1
+    do
+        sortedBuffData[ index ] = nil
+    end
+    self.m_sortedBuffCount = maxBuffIndex
 
     -- Sort the table.
     table.sort( sortedBuffData, SortBuffs )
 
     -- Propagate the buff data to the BuffFrames.
-    local maxBuffIndex = #sortedBuffData
     for buffSlot, buffFrame in ipairs( self.m_buffFrames )
     do
         if ( buffSlot <= maxBuffIndex )

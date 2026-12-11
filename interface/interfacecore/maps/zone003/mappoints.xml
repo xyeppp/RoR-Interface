@@ -147,6 +147,22 @@
        <importance>minor</importance>
        <specialType>7</specialType>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="30" mapIcon="1005" x="28390" y="6524" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="31" mapIcon="1005" x="24716" y="50864" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="32" mapIcon="1005" x="44962" y="24550" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="33" mapIcon="1005" x="27893" y="36675" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <publicQuest iname="Morkfang da Mad" id="94" iconSet="1" x="10454" y="28533">
         <difficulty>normal</difficulty>
         <players min="3" max="6" />

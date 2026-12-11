@@ -315,6 +315,48 @@ function Tooltips.CreateMapPointTooltip( mapDisplay, points, anchor, mapDisplayT
                     end
                 end
                 
+                -- Restored from 1.3.5: which realm holds the keep and, when it has
+                -- been claimed, the guild that holds it. guildOwner comes from the
+                -- RoRDll-extended GetKeepData; it is nil on an unpatched client.
+                if ( keepData ) then
+                    local guildOwner = keepData.guildOwner
+                    if ( keepData.realmOwner == GameData.Realm.ORDER ) then
+                        if ( guildOwner ~= nil and guildOwner ~= L"" ) then
+                            textValues[currentLabel] = GetStringFormatFromTable( "MapSystem", StringTables.MapSystem.TEXT_KEEP_CONTROLLED_BY_ORDER_WITH_GUILD, { guildOwner } )
+                        else
+                            textValues[currentLabel] = GetStringFromTable( "MapSystem", StringTables.MapSystem.TEXT_KEEP_CONTROLLED_BY_ORDER_NO_GUILD )
+                        end
+                        currentLabel = currentLabel + 1
+                    elseif ( keepData.realmOwner == GameData.Realm.DESTRUCTION ) then
+                        if ( guildOwner ~= nil and guildOwner ~= L"" ) then
+                            textValues[currentLabel] = GetStringFormatFromTable( "MapSystem", StringTables.MapSystem.TEXT_KEEP_CONTROLLED_BY_DESTRUCTION_WITH_GUILD, { guildOwner } )
+                        else
+                            textValues[currentLabel] = GetStringFromTable( "MapSystem", StringTables.MapSystem.TEXT_KEEP_CONTROLLED_BY_DESTRUCTION_NO_GUILD )
+                        end
+                        currentLabel = currentLabel + 1
+                    end
+                end
+
+                -- Restored from 1.3.5: the claiming guild's tactics on this keep.
+                -- keepData.tactics comes from the RoRDll-extended GetKeepData.
+                if ( keepData and keepData.tactics ) then
+                    local tacticsText = L""
+                    for _, tactic in pairs( keepData.tactics ) do
+                        if ( tactic ~= nil and tactic.name ~= nil and tactic.name ~= L"" ) then
+                            if ( tacticsText ~= L"" ) then
+                                tacticsText = tacticsText..L"<BR>"
+                            end
+                            tacticsText = tacticsText..tactic.name
+                        end
+                    end
+                    if ( tacticsText ~= L"" ) then
+                        textValues[currentLabel] = L"<BR>"..GetStringFromTable( "MapSystem", StringTables.MapSystem.TEXT_KEEP_TACTICS )
+                        currentLabel = currentLabel + 1
+                        textValues[currentLabel] = tacticsText
+                        currentLabel = currentLabel + 1
+                    end
+                end
+
                 if ( ptData.pointType == SystemData.MapPips.OBJECTIVE ) then
                     local objectiveId = ptData.id
                     local objectiveData = GameData.GetObjectiveData(objectiveId)

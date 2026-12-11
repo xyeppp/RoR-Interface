@@ -619,6 +619,10 @@ function EA_Window_Backpack.EquipmentRButtonUp( slot, flags )
             MailWindowTabSend.AttachItem( slot )    -- Item stays in backpack until message is sent.
         
         elseif isEnhanceable and shiftPressed then
+            -- The enhancement window locks this slot along with the enhancements slotted into it,
+            -- but the item data the server sends it does not say where the item came from, so hand
+            -- the slot over here.
+            ItemEnhancementWindow.enhancedItemSlot = slot
             BeginItemEnhancement( slot )
         
         elseif (itemData.equipSlot > 0) or (itemData.type == GameData.ItemTypes.TROPHY) then

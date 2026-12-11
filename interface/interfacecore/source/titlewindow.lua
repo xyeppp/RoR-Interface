@@ -2,9 +2,12 @@ TitleWindow =
 {
 }
 
-local loadTimer = 0
-local FADE_IN_TIME = 1.0
-local LOAD_ANIM_TIME = 2.5
+-- The client starts loading when TITLE_SCREEN_INIT_LOADING_UI_COMPLETE arrives,
+-- and the load blocks the main thread, so the loading screen is drawn before
+-- the event goes out. Update runs once per frame, so counting two of them
+-- guarantees at least one rendered frame in between.
+local loadFramesRemaining = 0
+local LOAD_SCREEN_FRAMES = 2
 
 
 function TitleWindow.Initialize()
@@ -51,13 +54,11 @@ end
 
 function TitleWindow.Update( timePassed )
 
-    if( loadTimer ~= 0 )
+    if( loadFramesRemaining ~= 0 )
     then
-        loadTimer = loadTimer - timePassed
-        if( loadTimer <= 0 )
-        then            
-            loadTimer = 0
-            
+        loadFramesRemaining = loadFramesRemaining - 1
+        if( loadFramesRemaining == 0 )
+        then
             BroadcastEvent( SystemData.Events.TITLE_SCREEN_INIT_LOADING_UI_COMPLETE )
         end
     end
@@ -66,15 +67,8 @@ end
 
 function TitleWindow.BeginLoadSequence()
     
-    -- Fade in the Loading Frame    
     WindowSetShowing( "TitleWindowLoadingScreen", true )
-    WindowStartAlphaAnimation( "TitleWindowLoadingScreen", Window.AnimationType.SINGLE_NO_RESET, 0, 1, 
-            FADE_IN_TIME, true, 0, 0 )
-            
-    loadTimer = LOAD_ANIM_TIME
-    
-    -- Fade in the LOADING text after a delay
     WindowSetShowing( "TitleWindowLoadingText", true )
-    WindowStartAlphaAnimation( "TitleWindowLoadingText", Window.AnimationType.SINGLE_NO_RESET, 0, 1, 
-            FADE_IN_TIME, true, FADE_IN_TIME, 0 )
+
+    loadFramesRemaining = LOAD_SCREEN_FRAMES
 end

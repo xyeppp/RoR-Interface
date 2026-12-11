@@ -123,7 +123,7 @@
             </Anchor>
           </Anchors>
           <Translation x="0.0" y="-240.0" z="60.0" />
-          <Rotation x="0.0" y="180.0" z="-30.0" />
+          <Rotation x="0.0" y="180.0" z="150.0" />
         </NifDisplay>
 
         <!-- "Founded" Title -->

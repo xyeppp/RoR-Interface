@@ -292,9 +292,9 @@ function CultivationWindow.UpdateTimers( timePassed )
 	
 	-- Update the single plot timers as well
 	local activePlotNum = GameData.Player.Cultivation.CurrentPlot
-	if( not plotsShowing and CultivationWindow.plot[activePlotNum].secondsChanged )
+	local activePlot = CultivationWindow.plot[activePlotNum]
+	if( not plotsShowing and type( activePlotNum ) == "number" and activePlotNum > 0 and activePlot and activePlot.secondsChanged )
 	then
-	    local activePlot = CultivationWindow.plot[activePlotNum]
 	    LabelSetText(windowName.."SinglePlotTimeLeft", GetString(StringTables.Default.LABEL_CULTIVATING_PLOT_TIME_LEFT)..TimeUtils.FormatTime( activePlot.TotalTimer ) )
 	    UpdateActivePlotStageTimer( activePlot.StageNum, activePlot.StageTimer )
 	end
@@ -424,6 +424,10 @@ end
 function CultivationWindow.UpdatePlot( plotNum )
 
 	plotNum = plotNum or GameData.Player.Cultivation.UpdatedIndex
+	if( type( plotNum ) ~= "number" or plotNum < 1 or plotNum > CultivationWindow.NUM_OF_PLOTS )
+	then
+		return
+	end
 
 	local previousStageNum = -1
 	if CultivationWindow.plot[plotNum] and CultivationWindow.plot[plotNum].StageNum then
@@ -431,21 +435,23 @@ function CultivationWindow.UpdatePlot( plotNum )
 	end
 	
 	local plotData = GetCultivationInfo( plotNum )
-	CultivationWindow.plot[plotNum] = plotData
-	local stageInfo = CultivationWindow.stageInfo[plotData.StageNum]
-	
 	if plotData == nil
 	then
 		DEBUG(L"***ERROR in CultivationWindow.UpdatePlot: bad plotData")
 		return
-	elseif plotData.StageNum == nil
+	end
+
+	if plotData.StageNum == nil
 	then
 		DEBUG(L"***ERROR in CultivationWindow.UpdatePlot: bad StageNum")
 		return
-    elseif plotData.StageNum == 255
+	end
+
+	local stageInfo = CultivationWindow.stageInfo[plotData.StageNum]
+	if plotData.StageNum == 255
     then
         stageInfo = CultivationWindow.stageInfo[GameData.CultivationStage.EMPTY]
-        CultivationWindow.plot[plotNum].StageNum = GameData.CultivationStage.EMPTY
+		plotData.StageNum = GameData.CultivationStage.EMPTY
 	elseif plotData.StageNum > 5
 	then
 		DEBUG(L"***ERROR in CultivationWindow.UpdatePlot: bad StageNum="..plotData.StageNum)
@@ -454,6 +460,7 @@ function CultivationWindow.UpdatePlot( plotNum )
 		DEBUG(L"***ERROR in CultivationWindow.UpdatePlot: stageInfo not found")
 		return
 	end
+	CultivationWindow.plot[plotNum] = plotData
 	
 	local singlePlotMode = (CultivationWindow.currentState == CultivationWindow.STATE_SINGLE_PLOT and GameData.Player.Cultivation.CurrentPlot == plotNum)
 	if( singlePlotMode )
@@ -564,7 +571,8 @@ end
 
 function CultivationWindow.ShowPlot()
     local windowId = WindowGetId( SystemData.ActiveWindow.name )
-    if( not CultivationWindow.plot[windowId].Locked )
+    local plotData = CultivationWindow.plot[windowId]
+    if( plotData and not plotData.Locked )
     then
         GameData.Player.Cultivation.CurrentPlot = windowId
         CultivationWindow.currentState = CultivationWindow.STATE_SINGLE_PLOT
@@ -679,23 +687,44 @@ local function CultivationResourceShowToolTip( itemData, emptyResourceText )
     end
 end
 
+local function GetActivePlotData()
+    local plotNum = GameData.Player.Cultivation.CurrentPlot
+    if( type( plotNum ) == "number" and plotNum >= 1 and plotNum <= CultivationWindow.NUM_OF_PLOTS )
+    then
+        return CultivationWindow.plot[plotNum]
+    end
+    return nil
+end
+
 function CultivationWindow.OnSeedMouseOver()
-    CultivationResourceShowToolTip( CultivationWindow.plot[GameData.Player.Cultivation.CurrentPlot].Seed, GetString( StringTables.Default.TOOLTIP_CULTIVATING_SEED ) )
+    local plotData = GetActivePlotData()
+    if( plotData ) then
+        CultivationResourceShowToolTip( plotData.Seed, GetString( StringTables.Default.TOOLTIP_CULTIVATING_SEED ) )
+    end
 end
 
 function CultivationWindow.OnSoilMouseOver()
-    CultivationResourceShowToolTip( CultivationWindow.plot[GameData.Player.Cultivation.CurrentPlot].Additives[GameData.CultivationTypes.SOIL],
-                                    GetString( StringTables.Default.TOOLTIP_CULTIVATING_SOIL ) )
+    local plotData = GetActivePlotData()
+    if( plotData ) then
+        CultivationResourceShowToolTip( plotData.Additives[GameData.CultivationTypes.SOIL],
+                                        GetString( StringTables.Default.TOOLTIP_CULTIVATING_SOIL ) )
+    end
 end
 
 function CultivationWindow.OnWatercanMouseOver()
-    CultivationResourceShowToolTip( CultivationWindow.plot[GameData.Player.Cultivation.CurrentPlot].Additives[GameData.CultivationTypes.WATERCAN],
-                                    GetString( StringTables.Default.TOOLTIP_CULTIVATING_WATER ) )
+    local plotData = GetActivePlotData()
+    if( plotData ) then
+        CultivationResourceShowToolTip( plotData.Additives[GameData.CultivationTypes.WATERCAN],
+                                        GetString( StringTables.Default.TOOLTIP_CULTIVATING_WATER ) )
+    end
 end
 
 function CultivationWindow.OnNutrientMouseOver()
-    CultivationResourceShowToolTip( CultivationWindow.plot[GameData.Player.Cultivation.CurrentPlot].Additives[GameData.CultivationTypes.NUTRIENT],
-                                    GetString( StringTables.Default.TOOLTIP_CULTIVATING_NUTRIENT ) )
+    local plotData = GetActivePlotData()
+    if( plotData ) then
+        CultivationResourceShowToolTip( plotData.Additives[GameData.CultivationTypes.NUTRIENT],
+                                        GetString( StringTables.Default.TOOLTIP_CULTIVATING_NUTRIENT ) )
+    end
 end
 
 local ResourceToolTips =
@@ -709,7 +738,10 @@ local ResourceToolTips =
 
 function CultivationWindow.OnResourceMouseOver()
     local resourceType = WindowGetId( SystemData.ActiveWindow.name )
-    ResourceToolTips[resourceType]()
+    local tooltipHandler = ResourceToolTips[resourceType]
+    if( tooltipHandler ) then
+        tooltipHandler()
+    end
 end
 
 function CultivationWindow.OnPlotMouseOver()

@@ -248,6 +248,14 @@
     <landmark iname="Olfnir's Stand" id="32" mapIcon="1002" x="10328" y="24569">
     	<importance>minor</importance>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="33" mapIcon="1005" x="14383" y="11446" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="34" mapIcon="1005" x="21601" y="23089" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <battlefieldObjective iname="Furrig's Fall: Defensive Boon" id="76" iconSet="1" x="15972" y="5461">
     </battlefieldObjective>
     <battlefieldObjective iname="Bugman's Brewery: Merchant's Gift" id="100" iconSet="1" x="25109" y="18956">

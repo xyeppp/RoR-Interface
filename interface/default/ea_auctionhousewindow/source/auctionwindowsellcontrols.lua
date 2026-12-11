@@ -13,6 +13,8 @@ local SELL_CONTROLS_NAME = WINDOW_NAME.."SellControls"
 
 local DEFAULT_BUY_OUT_PRICE_MULTIPLIER = 2.0
 
+local math_floor = math.floor
+
 function AuctionWindowSellControls.Initialize()
     -- Any of these events can change whether or not we are able to post Guild or Alliance only auctions
     WindowRegisterEventHandler( "AuctionWindow", SystemData.Events.GUILD_REFRESH,       "AuctionWindowSellControls.UpdateRestrictionTypes" )
@@ -93,8 +95,6 @@ function AuctionWindowSellControls.Clear()
     MoneyFrame.FormatMoney( SELL_CONTROLS_NAME.."DepositPrice", 0, MoneyFrame.HIDE_EMPTY_WINDOWS )
     MoneyFrame.FormatMoney( SELL_CONTROLS_NAME.."VendorPrice", 0, MoneyFrame.HIDE_EMPTY_WINDOWS )
     
-    AuctionWindowSellControls.UpdateCreateButton()
-	
 	if ( AuctionWindowSellControls.itemInventorySlot.slot > 0 )
     then
 	    EA_BackpackUtilsMediator.ReleaseLockForSlot(AuctionWindowSellControls.itemInventorySlot.slot,
@@ -102,10 +102,12 @@ function AuctionWindowSellControls.Clear()
 	                                                WINDOW_NAME )
 	    AuctionWindowSellControls.itemInventorySlot = { slot = 0, backpack = 0 }
 	end
+
+    AuctionWindowSellControls.UpdateCreateButton()
 end
 
 function AuctionWindowSellControls.UpdateCreateButton()
-    local itemName = LabelGetText( SELL_CONTROLS_NAME.."ItemName", itemData.name )
+    local itemName = LabelGetText( SELL_CONTROLS_NAME.."ItemName" )
     ButtonSetDisabledFlag( SELL_CONTROLS_NAME.."CreateButton", itemName == L"" )
 end
 
@@ -131,7 +133,7 @@ function AuctionWindowSellControls.UpdatePrices( itemData )
 	
     local basePrice = itemData.sellPrice * itemData.stackCount
 
-    AuctionWindowSellControls.buyOutPrice = math.floor( basePrice * DEFAULT_BUY_OUT_PRICE_MULTIPLIER )
+    AuctionWindowSellControls.buyOutPrice = math_floor( basePrice * DEFAULT_BUY_OUT_PRICE_MULTIPLIER )
 	
 	AuctionWindowSellControls.CalculateDeposit()
 	
@@ -246,12 +248,17 @@ function AuctionWindowSellControls.CalculateDeposit()
 
 	-- Get the city for the current pairing the player is in
 	-- 1* 10%, 2* 8%, 3* 6%, 4* 4%, 5* 2%
-	if RoR_CitySiege.GetCityFromPairing() ~= nil then
-		local pairingCityRating = GetCityRatingForCityId(RoR_CitySiege.GetCityFromPairing())
-		local depositPrice = math.floor( (AuctionWindowSellControls.buyOutPrice / 100) * (12 - 2 * pairingCityRating) )
+	local cityId = RoR_CitySiege.GetCityFromPairing()
+	if cityId ~= nil then
+		local pairingCityRating = GetCityRatingForCityId(cityId)
 		
-		if depositPrice < 1
-		then
+		if pairingCityRating == nil then
+			return
+		end
+		
+		local depositPrice = math_floor( (AuctionWindowSellControls.buyOutPrice / 100) * (12 - 2 * pairingCityRating) )
+		
+		if depositPrice < 1 then
 			depositPrice = 1
 		end
 		

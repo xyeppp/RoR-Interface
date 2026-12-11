@@ -349,7 +349,7 @@ function EA_Window_Backpack.OnUpdate( timeElapsed )
     local timersToRemove = {}
     for index, slot in ipairs( EA_Window_Backpack.temporaryEnhancedItemsSlots ) do
         local item = DataUtils.GetItems()[slot]
-        if DataUtils.UpdateEnhancementTimer( item, timeElapsed ) then
+        if item == nil or DataUtils.UpdateEnhancementTimer( item, timeElapsed ) then
             table.insert( timersToRemove, slot )
         end
     end
@@ -450,6 +450,7 @@ function EA_Window_Backpack.OnBackpackSlotUpdated( backpackType, updatedSlots )
         end
         
 		local itemData  = EA_Window_Backpack.GetItemsFromBackpack( backpackType )[slot]
+        EA_Window_Backpack.ClearEnhancementTimer( slot )   -- Prevent a slot from being added to the list duplicate times
         if( itemData and DataUtils.ItemHasEnhancementTimer( itemData ) )
         then
             table.insert( EA_Window_Backpack.temporaryEnhancedItemsSlots, slot )

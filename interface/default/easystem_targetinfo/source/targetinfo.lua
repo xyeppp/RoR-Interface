@@ -220,8 +220,6 @@ function TargetInfo:UpdateFromClient ()
         for unitId, targetData in pairs (targets) do
             self:SetUnitInfo (unitId, targetData)
         end
-    else
-        self:ClearUnits ()
     end
 end
 

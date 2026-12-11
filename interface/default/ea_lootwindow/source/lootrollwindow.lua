@@ -213,10 +213,10 @@ local function AutoRoll( rollData )
         return false
     end
     
-    local function CheckAndDoAutoRollWithRarity( filter, rollChoiceTable )
-        local rollChoice = rollChoiceTable[item.rarity]
-        CheckAndDoAutoRoll( filter, rollChoice )
-    end
+	local function CheckAndDoAutoRollWithRarity( filter, rollChoiceTable )
+		local rollChoice = rollChoiceTable[item.rarity]
+		return CheckAndDoAutoRoll( filter, rollChoice )
+	end
     
     -- simple type checks
     if      CheckAndDoAutoRoll( item.rarity == SystemData.ItemRarity.UTILITY, autoRollSettings.trash )

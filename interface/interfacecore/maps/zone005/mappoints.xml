@@ -139,6 +139,22 @@
         <importance>minor</importance>
         <specialType>7</specialType>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="25" mapIcon="1005" x="35175" y="17862" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="26" mapIcon="1005" x="55709" y="36933" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="27" mapIcon="1005" x="27307" y="49526" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="28" mapIcon="1005" x="16623" y="33467" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <publicQuest iname="Dragon's Blessing" id="122" iconSet="1" x="15724" y="4889">
         <difficulty>easy</difficulty>
         <players min="2" max="3" />

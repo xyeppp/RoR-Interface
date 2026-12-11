@@ -35,6 +35,10 @@
     <landmark iname="Tavern District" id="11" mapIcon="2108" x="38524" y="28801">
         <importance>major</importance>
     </landmark>
+    <landmark iname="Silver Falls Pass" id="12" mapIcon="1074" x="43517" y="36559">
+        <importance>major</importance>
+		<specialType>1</specialType>
+    </landmark>
     <textPoint iname="High King's Hold" id="14" x="38000" y="10400">
        <font>font_default_text_no_outline</font>
        <anchor>left</anchor>

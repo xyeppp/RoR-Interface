@@ -154,7 +154,7 @@ function BankWindow.SetBankSlotsInRange( min, max )
     then
 		for slot = min, max
         do
-			itemData = BankWindow.items[slot]
+			local itemData = BankWindow.items[slot]
 			BankWindow.SetBankSlot( slot, itemData ) 
 		end
     end

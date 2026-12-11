@@ -17,6 +17,7 @@ LayoutEditor.WINDOW_SNAP_DISTANCES = { 5, 10, 15, 20, 25, 30, 35, 45 }
 ----------------------------------------------------------------
 
 local function GetWindowSnapDistanceIndex( distance )
+
     for index, dist in ipairs( LayoutEditor.WINDOW_SNAP_DISTANCES )
     do        
         if( dist == distance )
@@ -25,7 +26,18 @@ local function GetWindowSnapDistanceIndex( distance )
         end
     end
     
-    return 0
+    -- Fall back to the default snap distance (20) if the saved
+    -- setting is invalid or no longer exists in the distance list.
+    for index, dist in ipairs( LayoutEditor.WINDOW_SNAP_DISTANCES )
+    do
+        if( dist == 20 )
+        then
+            return index
+        end
+    end
+    
+    -- Final safety fallback.
+    return 1
 end
 
 

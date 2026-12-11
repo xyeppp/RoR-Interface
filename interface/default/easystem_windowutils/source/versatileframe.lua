@@ -95,23 +95,52 @@ VersatileFrame.setWindowSettings( windowName, windowSettings )
 
 --]]
 --
-function VersatileFrame.setWindowSettings( windowName, windowSettings )
-SendDebug(L"VersatileFrame.setWindowSettings for "..StringToWString(windowName) )
+function VersatileFrame.setWindowSettings(windowName, windowSettings)
+    SendDebug(L"VersatileFrame.setWindowSettings for " .. StringToWString(windowName))
 
-	-- set default values for any unset settings
-	windowSettings.isDocked = windowSettings.isDocked or true
-	windowSettings.isMinimized = windowSettings.isMinimized or false
-	windowSettings.showCloseButton = windowSettings.showCloseButton or false
-	windowSettings.showMinMaxButton = windowSettings.showMinMaxButton or false
-	windowSettings.showOptionsButton = windowSettings.showOptionsButton or false
+    if (windowName == nil or windowSettings == nil)
+    then
+        return
+    end
 
-	VersatileFrame.windowSettings[windowName] = windowSettings
-	
-	windowSettings.width, windowSettings.height = WindowGetDimensions(windowSettings.mainWindowName)
-	VersatileFrame.UpdateTitleBarButtons( windowName, windowSettings )
-	
-	--VersatileFrame.UpdateShowing( windowName )
-	-- TODO: do we need to adjust parentWindowSize?
+    -- Apply defaults only when a setting was not provided.
+    if (windowSettings.isDocked == nil)
+    then
+        windowSettings.isDocked = true
+    end
+
+    if (windowSettings.isMinimized == nil)
+    then
+        windowSettings.isMinimized = false
+    end
+
+    if (windowSettings.showCloseButton == nil)
+    then
+        windowSettings.showCloseButton = false
+    end
+
+    if (windowSettings.showMinMaxButton == nil)
+    then
+        windowSettings.showMinMaxButton = false
+    end
+
+    if (windowSettings.showOptionsButton == nil)
+    then
+        windowSettings.showOptionsButton = false
+    end
+
+    VersatileFrame.windowSettings[windowName] = windowSettings
+
+    if (windowSettings.mainWindowName ~= nil and DoesWindowExist(windowSettings.mainWindowName))
+    then
+        windowSettings.width, windowSettings.height =
+            WindowGetDimensions(windowSettings.mainWindowName)
+    end
+
+    VersatileFrame.UpdateTitleBarButtons(windowName, windowSettings)
+
+    --VersatileFrame.UpdateShowing(windowName)
+    -- TODO: do we need to adjust parentWindowSize?
 end
 
 function VersatileFrame.setMultipleWindowSettings( tableOfWindowSettings )
@@ -213,28 +242,46 @@ function VersatileFrame.UpdateMinimizedButton( windowName, isMinimized )
 end
 
 -- Minimize/Maximize Button Handler
-function VersatileFrame.UpdateShowing( windowName )
-SendDebug(L"VersatileFrame.UpdateShowing")
+function VersatileFrame.UpdateShowing(windowName)
+    SendDebug(L"VersatileFrame.UpdateShowing")
 
-	local settings = VersatileFrame.getWindowSettings( windowName )
-	if settings.isMinimized == true then
-		VersatileFrame.Minimize( windowName, settings )
-	else
-		VersatileFrame.Maximize( windowName, settings )
-	end
-	VersatileFrame.UpdateMinimizedButton( windowName, settings.isMinimized )
-	
-	if settings.isClosed ~= nil then
-		WindowSetShowing( windowName, not settings.isClosed )
-		if settings.mainWindowName then
-			WindowSetShowing( settings.mainWindowName, not settings.isClosed )
-		end
-	end
-	
-	if settings.parentWindow then
-		VersatileFrame.ResizeWindow( settings.parentWindow )
-	end
-	
+    if (windowName == nil)
+    then
+        return
+    end
+
+    local settings = VersatileFrame.getWindowSettings(windowName)
+    if (settings == nil)
+    then
+        return
+    end
+
+    if (settings.isMinimized == true)
+    then
+        VersatileFrame.Minimize(windowName, settings)
+    else
+        VersatileFrame.Maximize(windowName, settings)
+    end
+
+    if (settings.showMinMaxButton == true)
+    then
+        VersatileFrame.UpdateMinimizedButton(windowName, settings.isMinimized)
+    end
+
+    if (settings.isClosed ~= nil)
+    then
+        WindowSetShowing(windowName, not settings.isClosed)
+
+        if (settings.mainWindowName ~= nil)
+        then
+            WindowSetShowing(settings.mainWindowName, not settings.isClosed)
+        end
+    end
+
+    if (settings.parentWindow ~= nil and DoesWindowExist(settings.parentWindow))
+    then
+        VersatileFrame.ResizeWindow(settings.parentWindow)
+    end
 end
 
 

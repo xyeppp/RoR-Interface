@@ -18,6 +18,31 @@ TimeUtils.THRESHOLD_FOR_SECONDS_DISPLAY = 90
 -- Local Variables
 ----------------------------------------------------------------
 
+-- Formatted labels by string id, then by value. Timer labels reformat the same few
+-- values every second, so a cached label saves a parameter table and a trip through
+-- the string formatter. The string tables only change on a UI reload.
+local formattedLabels = {}
+
+-- FormatRoundedSeconds labels by rounded time, one cache for each decimal mode.
+local roundedSecondsLabels = { [true] = {}, [false] = {} }
+
+local function FormatLabel( stringId, value )
+    local labels = formattedLabels[stringId]
+    if not labels
+    then
+        labels = {}
+        formattedLabels[stringId] = labels
+    end
+
+    local label = labels[value]
+    if not label
+    then
+        label = GetStringFormat( stringId, { value } )
+        labels[value] = label
+    end
+    return label
+end
+
 ----------------------------------------------------------------
 -- TimeUtils Functions
 ----------------------------------------------------------------
@@ -68,23 +93,35 @@ function TimeUtils.FormatRoundedSeconds( time, factor, returnStringValue, always
 	       
     if ( returnStringValue == nil or returnStringValue == true )
     then
+        local includeDecimal = ( alwaysIncludeDecimal == nil or alwaysIncludeDecimal == true )
+        local labels = roundedSecondsLabels[includeDecimal]
+        local label = labels[time]
+        if label
+        then
+            return label
+        end
+
+        local roundedTime = time
+
 		-- Show the decimal if requested
-        if ( alwaysIncludeDecimal == nil or alwaysIncludeDecimal == true )
+        if ( includeDecimal )
         then
             time = wstring.format( L"%0.1f", time )
 
-		-- Show the decimal only if needed        
+		-- Show the decimal only if needed
         elseif( math.floor( time ) ~= time )
         then
 			time = wstring.format( L"%0.1f", time )
-			
+
 			-- If the decimal is not needed because of imprecision, skip it
-			if( wstring.sub( time , -2 ) == L".0" ) 
+			if( wstring.sub( time , -2 ) == L".0" )
             then
-				time = wstring.sub( time, 0, wstring.len( time ) - 2 )            
+				time = wstring.sub( time, 0, wstring.len( time ) - 2 )
             end
         end
-        return GetStringFormat( StringTables.Default.LABEL_X_S, { time } )
+        label = GetStringFormat( StringTables.Default.LABEL_X_S, { time } )
+        labels[roundedTime] = label
+        return label
     end
     
     return time
@@ -93,10 +130,10 @@ end
 -- NOTE: Call sparingly
 function TimeUtils.GetFormattedTimeString (time, mins)
     if time > TimeUtils.THRESHOLD_FOR_SECONDS_DISPLAY then
-        return GetStringFormat( StringTables.Default.LABEL_X_M, { mins } )
+        return FormatLabel( StringTables.Default.LABEL_X_M, mins )
     end
-    
-    return GetStringFormat( StringTables.Default.LABEL_X_S, { time } )
+
+    return FormatLabel( StringTables.Default.LABEL_X_S, time )
 end
 
 -- Given a time in seconds, provides the breakdown of secs, mins, hours, days.
@@ -139,13 +176,13 @@ function TimeUtils.FormatTimeCondensed(time)
     local timeString = L""
     
     if( time > (TimeUtils.SECONDS_PER_DAY *1.5) ) then 
-        timeString = GetStringFormat( StringTables.Default.LABEL_X_D, { math.floor( (time / TimeUtils.SECONDS_PER_DAY) + 0.5 ) } )
-    elseif( time > (TimeUtils.SECONDS_PER_HOUR *1.5) ) then 
-        timeString = GetStringFormat( StringTables.Default.LABEL_X_H, { math.floor( (time / TimeUtils.SECONDS_PER_HOUR) + 0.5 ) } )
-    elseif( time > (TimeUtils.SECONDS_PER_MINUTE *1.5) ) then 
-        timeString = GetStringFormat( StringTables.Default.LABEL_X_M, { math.floor( (time / TimeUtils.SECONDS_PER_MINUTE) + 0.5 ) } )
+        timeString = FormatLabel( StringTables.Default.LABEL_X_D, math.floor( (time / TimeUtils.SECONDS_PER_DAY) + 0.5 ) )
+    elseif( time > (TimeUtils.SECONDS_PER_HOUR *1.5) ) then
+        timeString = FormatLabel( StringTables.Default.LABEL_X_H, math.floor( (time / TimeUtils.SECONDS_PER_HOUR) + 0.5 ) )
+    elseif( time > (TimeUtils.SECONDS_PER_MINUTE *1.5) ) then
+        timeString = FormatLabel( StringTables.Default.LABEL_X_M, math.floor( (time / TimeUtils.SECONDS_PER_MINUTE) + 0.5 ) )
     else
-        timeString = GetStringFormat( StringTables.Default.LABEL_X_S, { math.floor( time + 0.5 ) } )
+        timeString = FormatLabel( StringTables.Default.LABEL_X_S, math.floor( time + 0.5 ) )
     end
     
     return timeString

@@ -11,7 +11,7 @@
             <Dependency name="EASystem_Tooltips" />
             <Dependency name="EASystem_ResourceFrames" />
             <Dependency name="EA_Cursor" />
-            <Dependency name="RoR_CitySiege" />			
+			<Dependency name="RoR_CitySiege" />			
         </Dependencies>
         <Files>
             <File name="Source/Templates_AuctionWindow.xml" />

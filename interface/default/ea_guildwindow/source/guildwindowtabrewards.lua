@@ -496,6 +496,13 @@ function GuildWindowTabRewards.UpdatePermissions()
 end
 
 function GuildWindowTabRewards.OnMemberUpdated()
+	-- Member updates arrive whenever a guildmate changes zone, logs in or out, or joins a group.
+	-- The reward rows are refreshed by PopulateRewards whenever the Rewards or Banner tab is
+	-- selected, which includes opening the window on either, so a hidden window skips them.
+	if not WindowGetShowing( "GuildWindow" )
+	then
+		return
+	end
 	GuildWindowTabRewards.UpdateRewardTactics()
 end
 

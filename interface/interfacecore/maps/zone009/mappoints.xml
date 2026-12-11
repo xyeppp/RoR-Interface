@@ -114,6 +114,22 @@
         <importance>minor</importance>
         <specialType>6</specialType>
     </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="21" mapIcon="1005" x="35743" y="13929" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="22" mapIcon="1005" x="49679" y="38006" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
+    <landmark iname="Live Event: Ancestral Statue" id="23" mapIcon="1005" x="14968" y="34050" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>	
+    <landmark iname="Live Event: Ancestral Statue" id="24" mapIcon="1005" x="26216" y="38478" liveevent="77">
+        <importance>minor</importance>
+        <specialType>7</specialType>
+    </landmark>
     <landmark iname="Live Event: Bitter Rivals" id="20" mapIcon="1180" x="16374" y="31933" liveevent="9">
         <importance>minor</importance>
         <specialType>7</specialType>

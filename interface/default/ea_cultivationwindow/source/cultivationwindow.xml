@@ -170,7 +170,7 @@
                         <Label name="$parentStage2" inherits="EA_Label_CultivationTextTemplate">
                             <Anchors>
                                 <Anchor point="top" relativePoint="bottom" relativeTo="$parentWater">
-                                    <AbsPoint x="0" y="-5"/>
+                                    <AbsPoint x="-20" y="-5"/>
                                 </Anchor>
                             </Anchors>
                         </Label>
@@ -183,10 +183,11 @@
                             </Anchors>
                         </Button>
                         
-                        <Label name="$parentStage1" inherits="EA_Label_CultivationTextTemplate">
+                        <Label name="$parentStage1" inherits="EA_Label_CultivationTextTemplate" autoresizewidth="true">
+                            <Size><AbsPoint x="150" y="40" /></Size>
                             <Anchors>
                                 <Anchor point="top" relativePoint="bottom" relativeTo="$parentSoil">
-                                    <AbsPoint x="0" y="-5"/>
+                                    <AbsPoint x="-20" y="-5"/>
                                 </Anchor>
                             </Anchors>
                         </Label>

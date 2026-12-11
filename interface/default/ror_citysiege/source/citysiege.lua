@@ -2,16 +2,25 @@ RoR_CitySiege = {}
 RoR_CitySiege.Data = {}
 
 function RoR_CitySiege.OnInitialize()
-	ror_PacketHandling.Register("RoRCity",RoR_CitySiege.Text_Stream_Fetch)
+	ror_PacketHandling.Register("RoRCity",RoR_CitySiege.OnCityStatusLine)
 end
 
-function RoR_CitySiege.Text_Stream_Fetch(text)
-local text = string.gsub(text,"RoRCity:","")
-local CityTable = json.decode(text)
+function RoR_CitySiege.OnCityStatusLine(text)
+	local ok, CityTable = pcall(json.decode, (string.gsub(text,"RoRCity:","")))
+	if ok then
+		RoR_CitySiege.OnCityStatus(CityTable)
+	end
+end
 
+-- A status that is not a table or names no city is passed over: GetCity stays nil for it.
+function RoR_CitySiege.OnCityStatus(CityTable)
+	if type(CityTable) ~= "table" or tonumber(CityTable.cityId) == nil then
+		return
+	end
 	local CITY_ID = tonumber(CityTable.cityId)
-	local CITY_RATING_TIMER = tonumber(CityTable.nextRatingUp)
-	local CITY_SIEGE_TIMER = tonumber(CityTable.timeLeft)
+	-- Update counts these down every frame, so a status without them means no time left.
+	local CITY_RATING_TIMER = tonumber(CityTable.nextRatingUp) or 0
+	local CITY_SIEGE_TIMER = tonumber(CityTable.timeLeft) or 0
 	local CITY_INSTANCES = tonumber(CityTable.instanceCount)
 	local CITY_ORDER_WON = tonumber(CityTable.orderWins) 
 	local CITY_DESTRO_WON = tonumber(CityTable.destroWins) 

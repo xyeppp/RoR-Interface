@@ -111,6 +111,7 @@ function EA_Window_Loot.PopulateLootData()
     if (nil == EA_Window_Loot.lootData ) 
     then
         -- DEBUG(L"  No loot data!")
+		return
     end
     
     -- Setup the Custom formating for each row
@@ -140,7 +141,7 @@ function EA_Window_Loot.PopulateLootData()
         -- If the mouse is over this window, update the tooltip
         if( SystemData.MouseOverWindow.name == rowName )
         then
-             EA_Window_Loot.MouseOverItemIndex( lootIndex )
+             EA_Window_Loot.MouseOverItemIndex( data )
         end
     end
 end

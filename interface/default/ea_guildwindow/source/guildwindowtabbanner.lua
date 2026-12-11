@@ -1087,6 +1087,15 @@ function GuildWindowTabBanner.UpdatePermissions()
 end
 
 function GuildWindowTabBanner.OnMemberUpdated()
+	-- UpdateBannerElements fetches every guild tactic through GetGuildAdvancementData to set this
+	-- tab's buttons, and member updates arrive whenever a guildmate changes zone, logs in or out,
+	-- or joins a group. While the window is hidden they are only marked stale, and
+	-- GuildWindow.OnShown refreshes them.
+	if not WindowGetShowing( "GuildWindow" )
+	then
+		GuildWindowTabBanner.elementsStale = true
+		return
+	end
 	GuildWindowTabBanner.UpdateBannerElements()
 end
 

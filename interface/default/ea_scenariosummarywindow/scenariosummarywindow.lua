@@ -304,6 +304,8 @@ function ScenarioSummaryWindow.OnScenarioBegin()
     ScenarioSummaryWindow.scenarioMaxDuration = GameData.ScenarioData.maxTimer
     
     ScenarioSummaryWindow.UpdateScenarioInfo()
+    -- SCENARIO_BEGIN carries the new scenario's score without a SCENARIO_UPDATE_POINTS
+    ScenarioSummaryWindow.OnUpdateScenarioPoints()
     ScenarioSummaryWindow.UpdateBonusInfo(false)
     ScenarioSummaryWindow.HideVictorInfo()
     ScenarioSummaryWindow.ShowOrHideLeaveNowButton()

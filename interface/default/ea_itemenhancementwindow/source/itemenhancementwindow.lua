@@ -7,6 +7,10 @@ ItemEnhancementWindow.isOpen = false
 
 ItemEnhancementWindow.enhancedItem = nil
 
+-- Backpack slot the item being enhanced came from, or 0 when the window is closed.  Set by the
+-- backpack when it starts the session; the item data the server sends does not carry it.
+ItemEnhancementWindow.enhancedItemSlot = 0
+
 ActiveTemporaryEnhacements = {}
 
 ----------------------------------------------------------------
@@ -22,6 +26,8 @@ local c_EXCLUDE_ORIGINAL_INV_SLOTS  = false
 local c_DEFAULT_ICON_BUTTON_WIDTH   = 55   -- NOTE: Define here, or extract from a function call?  (Or other file?)
 local c_ENH_H_SLOT_SPACING          = 20
 local c_ENH_V_SLOT_SPACING          = -40
+local c_ENH_LOCK_WINDOW_NAME        = "ItemEnhancementWindow"
+local c_ENH_LOCK_COLOR              = {r=0, g=255, b=0}
 
 ----------------------------------------------------------------
 -- Local Functions
@@ -68,8 +74,48 @@ local function ReAnchorSlots (itemData)
 end
 
 --[[
+    Locks the backpack slots the pending fuse depends on, the same way the crafting windows lock
+    their ingredients: the item being enhanced, and every enhancement slotted into it that has not
+    been fused yet.
+
+    An enhancement slot reports the backpack slot its item is still sitting in, or 0 once it has
+    been fused, so the non-zero ones are exactly the ones still to be paid for.  The server only
+    accepts an item or an enhancement out of the main backpack, so that is the only type that can
+    own one of these locks.
+
+    The backpack table is resolved through the mediator rather than naming EA_Window_Backpack
+    directly, because EA_BackpackWindow already depends on this mod and declaring the dependency
+    the other way round would be circular.
+--]]
+local function UpdateBackpackLocks ()
+
+    EA_BackpackUtilsMediator.ReleaseAllLocksForWindow (c_ENH_LOCK_WINDOW_NAME)
+
+    local backpack = EA_BackpackUtilsMediator.GetBackpack()
+
+    if (not backpack or not backpack.TYPE_INVENTORY) then
+        return
+    end
+
+    local lockedSlots = { ItemEnhancementWindow.enhancedItemSlot }
+
+    for i = 1, GameDefs.MAX_ITEM_ENHANCEMENT_SLOTS do
+        table.insert (lockedSlots, g_enhInvSlots[i])
+    end
+
+    for _, slot in ipairs (lockedSlots) do
+        if (slot > 0) then
+            EA_BackpackUtilsMediator.RequestLockForSlot (slot,
+                                                         backpack.TYPE_INVENTORY,
+                                                         c_ENH_LOCK_WINDOW_NAME,
+                                                         c_ENH_LOCK_COLOR)
+        end
+    end
+end
+
+--[[
     Takes a snapshot of the enhancement inventory slots of the item being enhanced
-    
+
     The inventory slots refer to which slots in the player's inventory the
     slotted enhancements come from.
     
@@ -99,9 +145,11 @@ local function SaveEnhancementInvSlots (itemData)
         
         if (g_enhInvSlots[i] > 0) then enableFuse = true end
     end
-    
+
     -- If the player slotted something that can be removed, enable the fusion!!!!
     ButtonSetDisabledFlag ("ItemEnhancementWindowFuseEnhancements", not enableFuse)
+
+    UpdateBackpackLocks ()
 end
 
 --[[
@@ -116,6 +164,16 @@ local function ClearEnhancementInvSlots ()
         g_enhInvSlots[i] = 0
         DynamicImageSetTexture ("ItemEnhancementWindowSlot"..i.."Icon", "", 0, 0)
     end
+end
+
+--[[
+    Gives the player back every slot this window was holding.  Called when the session ends rather
+    than on each update, because UpdateBackpackLocks re-takes the locks it still needs.
+--]]
+local function ReleaseBackpackLocks ()
+
+    ItemEnhancementWindow.enhancedItemSlot = 0
+    EA_BackpackUtilsMediator.ReleaseAllLocksForWindow (c_ENH_LOCK_WINDOW_NAME)
 end
 
 --[[
@@ -151,11 +209,9 @@ local function UpdateEnhancementDisplay(enhItem)
 	WindowClearAnchors("ItemEnhancementWindowScrollWindowChildItemInfoSlot")
 	WindowAddAnchor("ItemEnhancementWindowScrollWindowChildItemInfoSlot", "topleft", "ItemEnhancementWindowScrollWindowChildItemInfoBackground", "topleft", 0, 5)
 
-    -- Make the enhancement slot window have the icon of the correct enhancement.
-    --
-    -- TODO: Display it as "locked down" if it's the original enhancement (inv slot == 0)
-    --
-        
+    -- Make the enhancement slot window have the icon of the correct enhancement, tinted down if it
+    -- is already fused (inv slot == 0) and so cannot be taken back out.
+
     for i = 1, enhItem.numEnhancementSlots do
         local texture = ""
         local x = 0
@@ -407,21 +463,26 @@ end
 
 --[[
     Event Handler: SystemData.Events.END_ITEM_ENHANCEMENT
-    
-    When the server sends this, hide the enhancement window
-    The item unlocks should be performed as a result
-    of other updates    
+
+    When the server sends this, hide the enhancement window and give the player back the backpack
+    slots it was holding.  There is no further item update to piggyback the unlock on once the
+    session is over, so it has to happen here.
 --]]
 function ItemEnhancementWindow.EndItemEnhancement ()
     if( WindowGetShowing("ItemEnhancementWindow") ) then
         WindowSetShowing ("ItemEnhancementWindow", false)
     end
     ItemEnhancementWindow.isOpen = false
+
+    ReleaseBackpackLocks ()
 end
 
 function ItemEnhancementWindow.OnHidden()
     WindowUtils.OnHidden()
     EndItemEnhancement()
+
+    -- Whichever way the window goes away, the slots it was holding have to come back with it.
+    ReleaseBackpackLocks ()
 end
 
 
@@ -452,10 +513,10 @@ function ItemEnhancementWindow.FuseEnhancements ()
 end
 
 --[[
-    NOTE: None of this will lock down (grey-out) inventory items...
-    going to test what happens on the server when something is slotted,
-    and then attempt to move it in the inventory.
-    
+    Slotting an enhancement locks its backpack slot until the fuse happens or the window closes,
+    so it cannot be moved, sold or banked out from under the pending fuse.  The server checks this
+    again when the fuse is committed, since the lock is only enforced by this UI.
+
     A. If there is some random piece of whatever on the mouse cursor
        (an ability, a random inventory item, gold, etc...)
          1. Echoes an error message about the fact that you must place

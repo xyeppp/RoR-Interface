@@ -879,8 +879,21 @@ function TacticsEditor.GuessTacticsIfNeeded()
     return false
 end
 
+-- When true, career tactic slots are granted by the player's debolstered rank,
+-- so a debolstered player sees the slots past that rank tinted red. When false
+-- they follow the player's native rank and debolster never takes a slot away.
+-- Keep in step with DEBOLSTER_LIMITS_TACTIC_SLOTS on the server, which gates
+-- whether the tactic in such a slot is actually applied.
+local DEBOLSTER_BLOCKS_TACTIC_SLOTS = false
+
 local function IsTacticSlotBlocked( slot )
-	local allowedNumTacticSlots = math.min(math.max( math.floor( GameData.Player.battleLevel / 8 ), 1 ), 4)
+	local slotRank = GameData.Player.level
+	if( DEBOLSTER_BLOCKS_TACTIC_SLOTS )
+	then
+		slotRank = GameData.Player.battleLevel
+	end
+
+	local allowedNumTacticSlots = math.min(math.max( math.floor( slotRank / 8 ), 1 ), 4)
 	if( slot > allowedNumTacticSlots )
 	then
 		return true

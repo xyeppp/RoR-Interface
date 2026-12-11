@@ -120,7 +120,12 @@ function EA_Window_WorldMap.UpdateIconForZone( zoneId, iconType, zoneWindowName 
 	-- If this is a city zone, set the locks based the # forts captured
 	if( GameDefs.ZoneCityIds[zoneId] ~= nil )
 	then
-		local cityData = RoR_CitySiege.GetCity( GameDefs.ZoneCityIds[zoneId] )    
+		local cityData = RoR_CitySiege.GetCity( GameDefs.ZoneCityIds[zoneId] )
+		-- No status from the server yet: the icon and locks stay as they are until one comes.
+		if( cityData == nil )
+		then
+			return
+		end
         local currentSliceName =  EA_Window_WorldMap.GetIconSliceForZone( zoneId, cityData.pairingId, cityData.controllingRealm, iconType )
         DynamicImageSetTextureSlice( zoneWindowName.."ControlIcon", currentSliceName  )
 
